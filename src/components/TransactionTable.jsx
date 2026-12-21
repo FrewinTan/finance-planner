@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { INCOME_CATEGORIES, TYPE_LABEL, categorySlot } from '../lib/categorize.js';
-import { paybackInfo, paybackLinks, yourShare, expenseCategories } from '../lib/store.js';
+import { useMenu } from '../lib/menus.js';
+import { TYPE_LABEL, categorySlot } from '../lib/categorize.js';
+import { paybackInfo, paybackLinks, yourShare } from '../lib/store.js';
 import Select from './Select.jsx';
 import PaybackPicker from './PaybackPicker.jsx';
 
@@ -267,10 +268,13 @@ export default function TransactionTable({ rows, state, update, fmt, updateTrans
     setSelected(new Set());
   };
 
-  const custom = state.customCategories || [];
-  const categoryOptions = [
-    { group: 'Expense', options: expenseCategories(state).map((c) => ({ value: c, label: c })) },
-    { group: 'Income', options: INCOME_CATEGORIES.map((c) => ({ value: c, label: c })) },
+  const custom = [...(state.customCategories || []), ...(state.customIncome || [])];
+  const expenseMenu = useMenu('expense', 'Show in Expense');
+  const incomeMenu = useMenu('income', 'Show in Income');
+  const categoryEdit = [expenseMenu.section, incomeMenu.section];
+  const categoryOptions = (current) => [
+    { group: 'Expense', options: expenseMenu.shown([current]).map((c) => ({ value: c, label: c })) },
+    { group: 'Income', options: incomeMenu.shown([current]).map((c) => ({ value: c, label: c })) },
   ];
 
   return (
@@ -427,7 +431,8 @@ export default function TransactionTable({ rows, state, update, fmt, updateTrans
                   onChange={(category) => updateTransaction(t.id, { category })}
                   aria-label="Category"
                   className="cell"
-                  options={categoryOptions}
+                  options={categoryOptions(t.category)}
+                  edit={categoryEdit}
                 />
                 )}
               </td>
@@ -494,7 +499,8 @@ export default function TransactionTable({ rows, state, update, fmt, updateTrans
                 </svg>
               </>
             }
-            options={categoryOptions}
+            options={categoryOptions()}
+            edit={categoryEdit}
             onChange={(category) => editPicked({ category, manualCategory: true })}
           />
           <button className="danger" disabled={!picked.length} onClick={deletePicked}>Delete</button>

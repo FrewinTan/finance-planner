@@ -160,6 +160,12 @@ export const ClockIcon = (p) => (
   </Svg>
 );
 
+export const TrashIcon = (p) => (
+  <Svg size={15} {...p}>
+    <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+  </Svg>
+);
+
 export const SlidersIcon = (p) => (
   <Svg size={15} {...p}>
     <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />

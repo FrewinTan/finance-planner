@@ -1,14 +1,15 @@
 import { categorySlot } from '../lib/categorize.js';
-import { spendingByCategory, monthLabel, expenseCategories } from '../lib/store.js';
+import { spendingByCategory, monthLabel } from '../lib/store.js';
+import { budgetCategories } from '../lib/menus.js';
 import Select from './Select.jsx';
 
 
 export default function SpendingSummary({ state, fmt, month, setMonth }) {
-  const byCategory = spendingByCategory(state.transactions, month);
+  const byCategory = spendingByCategory(state.transactions, month, state.customIncome);
   // Each category keeps a fixed colour (see categorySlot).
   const custom = state.customCategories || [];
   const slot = (c) => categorySlot(c, custom);
-  const parts = expenseCategories(state).map((c) => ({ name: c, amount: Math.max(0, byCategory[c] || 0) }));
+  const parts = budgetCategories(state, month).map((c) => ({ name: c, amount: Math.max(0, byCategory[c] || 0) }));
   const total = parts.reduce((s, p) => s + p.amount, 0);
   const share = (a) => (total ? `${Math.round((a / total) * 100)}%` : '0%');
 

@@ -1,18 +1,28 @@
 import FillMenu from './FillMenu.jsx';
-import { INCOME_CATEGORIES } from '../lib/categorize.js';
+import Select from './Select.jsx';
+import { SlidersIcon } from './Icons.jsx';
+import SwipeRow from './SwipeRow.jsx';
+import AddCategoryRow from './AddCategoryRow.jsx';
+import { confirmDelete, useMenu } from '../lib/menus.js';
 import { incomeSources, monthLabel, projectedIncome, shiftMonth, statementIncome } from '../lib/store.js';
 
+const FALLBACK = 'Miscellaneous'; // where income without a source goes, so it can't be deleted
+
 // The month's projected income by source, next to what has actually come in.
-export default function IncomePlan({ state, fmt, month, ended, onChange }) {
+export default function IncomePlan({ state, fmt, month, ended, update, onChange }) {
   const sources = incomeSources(state, month);
   const total = projectedIncome(state, month);
-  const received = statementIncome(state.transactions, month);
+  const received = statementIncome(state.transactions, month, state.customIncome);
   const totalReceived = Object.values(received).reduce((a, b) => a + b, 0);
+
+  // Hidden sources still show in a month that has money in them, so the rows add up.
+  const menu = useMenu('income');
+  const shown = menu.shown([...Object.keys(sources), ...Object.keys(received).filter((c) => received[c])]);
 
   const prev = shiftMonth(month, -1);
   const prevSources = incomeSources(state, prev);
   const prevReceived = Object.fromEntries(
-    Object.entries(statementIncome(state.transactions, prev)).filter(([, v]) => v > 0).map(([c, v]) => [c, Math.round(v * 100) / 100]),
+    Object.entries(statementIncome(state.transactions, prev, state.customIncome)).filter(([, v]) => v > 0).map(([c, v]) => [c, Math.round(v * 100) / 100]),
   );
   const none = (o) => (Object.keys(o).length ? '' : ' (none)');
 
@@ -25,11 +35,20 @@ export default function IncomePlan({ state, fmt, month, ended, onChange }) {
 
   // Until the month ends, money not in yet is only expected; after that it's a shortfall.
   const differenceLabel = ended ? 'Difference' : 'Still to come';
-  const difference = (projected, got) => {
-    if (projected == null) return <td className="num" data-label={differenceLabel}>—</td>;
+  // row: a source's row, which on phones says it in words instead of with a heading.
+  const difference = (projected, got, row) => {
+    const label = row ? undefined : differenceLabel;
+    if (projected == null)
+      return <td className="num" data-label={label}><span className={row && 'wide-only'}>—</span>{row && <span className="phone-only muted">Not projected</span>}</td>;
     const left = Math.round((projected - got) * 100) / 100;
-    if (left < 0) return <td className="num good" data-label={differenceLabel}>{fmt(-left)} extra</td>;
-    return <td data-label={differenceLabel} className={`num ${ended && left ? 'bad' : ''}`}>{ended && left ? `⚠ ${fmt(left)} short` : fmt(left)}</td>;
+    if (left < 0) return <td className="num good" data-label={label}>{fmt(-left)} extra</td>;
+    if (ended && left) return <td className="num bad" data-label={label}>⚠ {fmt(left)} short</td>;
+    return (
+      <td className="num" data-label={label}>
+        <span className={row && 'wide-only'}>{fmt(left)}</span>
+        {row && <span className="phone-only">{left ? `${fmt(left)} to come` : 'All received'}</span>}
+      </td>
+    );
   };
 
   return (
@@ -42,6 +61,7 @@ export default function IncomePlan({ state, fmt, month, ended, onChange }) {
           </p>
         </div>
         <span className="spacer" />
+        <Select value={null} className="export" options={[]} edit={[menu.section]} editOnly aria-label="Choose which income sources to show" trigger={<><SlidersIcon />Edit</>} />
         <FillMenu
           label="Fill income"
           title="Fill this month's projected income"
@@ -67,26 +87,41 @@ export default function IncomePlan({ state, fmt, month, ended, onChange }) {
             </tr>
           </thead>
           <tbody>
-            {INCOME_CATEGORIES.map((c) => (
-              <tr key={c}>
-                <td>{c}</td>
-                <td className="num">
-                  <input
-                    type="number"
-                    min="0"
-                    step="10"
-                    className="money"
-                    placeholder="—"
-                    value={sources[c] ?? ''}
-                    onChange={(e) => setSource(c, e.target.value)}
-                    aria-label={`${c} projected income`}
-                  />
-                </td>
-                <td className="num" data-label="Received">{received[c] ? fmt(received[c]) : '—'}</td>
-                {difference(sources[c], received[c] || 0)}
-                <td className="action" />
-              </tr>
-            ))}
+            {shown.map((c) => {
+              const projected = sources[c];
+              const got = received[c] || 0;
+              return (
+                <SwipeRow key={c} bare={!projected && !got} fixed={c === FALLBACK}>
+                  <td>{c}</td>
+                  <td className="num">
+                    <input
+                      type="number"
+                      min="0"
+                      step="10"
+                      className="money"
+                      placeholder="—"
+                      value={projected ?? ''}
+                      onChange={(e) => setSource(c, e.target.value)}
+                      aria-label={`${c} projected income`}
+                    />
+                  </td>
+                  <td className="num">
+                    <span className="wide-only">{got ? fmt(got) : '—'}</span>
+                    <span className="phone-only"><b>{fmt(got)}</b> {projected ? `of ${fmt(projected)}` : 'received'}</span>
+                  </td>
+                  {difference(projected, got, true)}
+                  <td className="action">
+                    {c !== FALLBACK && (
+                      <button className="icon" onClick={() => confirmDelete(state, update, 'income', c)} aria-label={`Remove ${c}`} title="Remove source">Delete</button>
+                    )}
+                  </td>
+                  <td className="budget-bar" aria-hidden="true">
+                    <span className="track"><span className="fill" style={{ width: `${projected ? Math.max(0, Math.min(100, (got / projected) * 100)) : got > 0 ? 100 : 0}%` }} /></span>
+                  </td>
+                </SwipeRow>
+              );
+            })}
+            <AddCategoryRow state={state} update={update} list="income" label="+ Add source" placeholder="Name, e.g. Rental" />
             <tr className="savings-row">
               <td>Total <span className="auto-tag" title="Everything above added up">Auto</span></td>
               <td className="num"><span className="savings-amount">{total === null ? '—' : fmt(total)}</span></td>
@@ -97,6 +132,7 @@ export default function IncomePlan({ state, fmt, month, ended, onChange }) {
           </tbody>
         </table>
       </div>
+      <p className="muted hint phone-only">Swipe a source left to delete it.</p>
     </section>
   );
 }

@@ -25,6 +25,7 @@ bill so only your share counts.
 
 ### Budget
 Set the income you expect and a budget per category, then see what's left as the month goes on.
+Add your own categories and income sources, and hide the ones you don't use.
 
 ![Budget page with projected income and category budgets](docs/budget.png)
 
@@ -35,7 +36,9 @@ Live prices from Yahoo Finance, realised and unrealised profit, and a plan of wh
 
 ### On your phone
 
-![Dashboard, transactions and investments on a phone](docs/phone.png)
+Tables turn into compact rows: tap a stock for its details, or swipe a category left to delete it.
+
+![Dashboard, budget and investments on a phone](docs/phone.png)
 
 ## Get started
 
@@ -116,10 +119,10 @@ requests from Vercel's servers more than from your home.
   unticking a row leaves it out of your totals. *Save* files them as one upload on the Transactions tab.
 - **Transactions**: your saved uploads, each grouping the statements uploaded together.
 - **Budget**: projected income for the month, and a budget per category (the starting
-  amounts are `DEFAULT_BUDGET` in `src/lib/store.js`). Categories can be added or deleted.
+  amounts are `DEFAULT_BUDGET` in `src/lib/store.js`). Categories and income sources can be added, hidden (**Edit**) or deleted (the bin next to your own ones under **Edit**, or swipe left on a phone).
 - **Investments**: holdings, their current value, what you've sold, and your buy / sell plan.
 
-On a phone the tabs sit along the bottom and each table row becomes a card. To have it as an app, open the
+On a phone the tabs sit along the bottom and each table row becomes a card. On Investments, tap a stock to see its details, edit it or sell it. To have it as an app, open the
 site in Safari or Chrome and choose **Add to Home Screen**.
 
 ## If a statement isn't recognised
@@ -143,6 +146,10 @@ Upload PDFs on the **Statements** tab and check what was read. New transactions 
 
 On the **Budget** tab, enter the income you expect for the month, per source, in the **Projected income** table. The card at the top shows the total, and the table shows what has come in so far. The budget plans against that until the month ends; after that it uses the actual income read from your statements.
 
+**+ Add source** adds your own. On a phone, swiping one left and pressing **Delete** deletes it, moving its transactions to Miscellaneous, which always stays. **Edit** above the table picks which income sources to show. A hidden source still appears in a month that has money in it, so the totals always add up.
+
+**Edit** above the budget table does the same for expense categories, and so does **Edit list…** in a transaction's Category menu. Hiding one moves nothing: it still appears in a month you spent on it, and in other months its budget is kept but not counted. On a phone, swiping a category left and pressing **Delete** deletes it instead, moving its transactions to Others.
+
 ## Dashboard layout
 
 Press **Customize** on the Dashboard to arrange it: drag cards (or use ← →) to reorder, ⇔ to change a card's width, × to hide it. Hidden cards wait in the **Add cards** tray, shown as they'd look: press **+** on one, or drag it onto the dashboard where you want it; **Reset** restores the default layout. The **Investment total** card shows what your holdings are worth now, with your gain overall and today. The layout is saved with your other data.
@@ -165,7 +172,7 @@ Prices are fetched through the app's server, because browsers can't call Yahoo d
 
 ### Investment plan
 
-Below the holdings, list what you mean to buy or sell, grouped by type (e.g. Dividend stocks). Columns: Stock, Brokerage (pick from the list, which is `BROKERAGES` in `src/lib/portfolio.js`), Buy / Sell (click the pill to switch; buy is green, sell is red), Currency, Buy price (your target), Qty, Cost in SGD, Price now (green once a buy is at or below its price, or a sell at or above), Bought (how much your holdings already cover), and Note. **Bought** opens the Add holding form filled in from the plan. Everything but the symbol can be edited in the row.
+Below the holdings, list what you mean to buy or sell, grouped by type (e.g. Dividend stocks). Columns: Stock, Brokerage (pick from the list; **Edit list…** at the bottom of the menu hides the ones you don't use. All of them are in `BROKERAGES` in `src/lib/portfolio.js`), Buy / Sell (click the pill to switch; buy is green, sell is red), Currency, Buy price (your target), Qty, Cost in SGD, Price now (green once a buy is at or below its price, or a sell at or above), Bought (how much your holdings already cover), and Note. **Bought** opens the Add holding form filled in from the plan. Everything but the symbol can be edited in the row.
 
 **+ Add stock** at the end of a group opens a row to fill in: Enter (or clicking away with a symbol typed) adds it, Escape or clicking away empty cancels. **+ Add group** does the same with a group name.
 

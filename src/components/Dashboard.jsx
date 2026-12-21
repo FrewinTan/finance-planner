@@ -5,11 +5,12 @@ import {
   monthLabel,
   paybackInfo,
   yourShare,
-  expenseCategories,
   budgetFor,
   planningIncome,
   currentMonth,
 } from '../lib/store.js';
+import Select from './Select.jsx';
+import { budgetCategories, useMenu } from '../lib/menus.js';
 import Cashflow from './Cashflow.jsx';
 import SpendingPie from './SpendingPie.jsx';
 import SavingsGoals from './SavingsGoals.jsx';
@@ -18,6 +19,7 @@ import usePrices from '../lib/usePrices.js';
 import DashboardGrid from './DashboardGrid.jsx';
 import InvestmentTotal from './InvestmentTotal.jsx';
 import {
+  SlidersIcon,
   IncomeIcon,
   ExpenseIcon,
   SavingsIcon,
@@ -36,9 +38,10 @@ export default function Dashboard({
   const { loading } = usePrices(state.holdings, state.quotes, update);
   const income = totalIncome(state, month);
   const projected = projectedIncome(state, month);
-  const spent = spendingByCategory(state.transactions, month);
+  const spent = spendingByCategory(state.transactions, month, state.customIncome);
   const totalSpent = Object.values(spent).reduce((a, b) => a + b, 0);
-  const categories = expenseCategories(state);
+  const categories = budgetCategories(state, month);
+  const expenseMenu = useMenu('expense');
   const { budgets } = budgetFor(state, month);
   const totalBudget = categories.reduce(
     (s, c) => s + (Number(budgets[c]) || 0),
@@ -113,17 +116,17 @@ export default function Dashboard({
     },
     {
       id: 'savings',
-      title: 'Savings',
+      title: 'Planned savings',
       size: 'tile',
       render: () => (
         <Tile
-          label='Savings'
+          label='Planned savings'
           icon={<SavingsIcon />}
           value={`${savings < 0 ? '⚠ −' : ''}${fmt(Math.abs(savings))}`}
           tone={savings < 0 ? 'bad' : 'good'}
           note={
             <>
-              Saved so far{' '}
+              {month < currentMonth() ? 'Actually saved' : 'Saved so far'}{' '}
               <b className={left < 0 ? 'bad' : 'good'}>
                 {left < 0 ? '−' : ''}
                 {fmt(Math.abs(left))}
@@ -204,7 +207,23 @@ export default function Dashboard({
       size: 'half',
       render: () => (
         <section className='card'>
-          <h2>Spending vs budget · {monthLabel(month)}</h2>
+          <div className='card-head bars-head'>
+            <h2>Spending vs budget · {monthLabel(month)}</h2>
+            <Select
+              value={null}
+              className='export'
+              options={[]}
+              edit={[expenseMenu.section]}
+              editOnly
+              aria-label='Choose which expense categories to show'
+              trigger={
+                <>
+                  <SlidersIcon />
+                  Edit
+                </>
+              }
+            />
+          </div>
           {cats.length === 0 ? (
             <p className='empty'>Nothing counted this month.</p>
           ) : (

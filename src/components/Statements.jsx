@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
-import { INCOME_CATEGORIES } from '../lib/categorize.js';
-import { monthLabel, paybackInfo, yourShare, expenseCategories, draftBatch } from '../lib/store.js';
+import { shownOptions } from '../lib/menus.js';
+import { monthLabel, paybackInfo, yourShare, draftBatch } from '../lib/store.js';
 import Upload, { readStatements, pdfFiles } from './Upload.jsx';
 import { RefreshIcon } from './Icons.jsx';
 import Select from './Select.jsx';
@@ -126,7 +126,9 @@ export default function Statements({
     a.click();
   };
 
-  const expenseCats = expenseCategories(state);
+  // Hidden categories can still be filtered by while there are transactions in them.
+  const usedCats = [category, ...state.transactions.map((t) => t.category)];
+  const filterCats = [...shownOptions(state, 'expense', usedCats), ...shownOptions(state, 'income', usedCats)];
 
   return (
     <div className="stack">
@@ -229,7 +231,7 @@ export default function Statements({
               value={category}
               onChange={setCategory}
               aria-label="Category filter"
-              options={[{ value: '', label: 'All categories' }, ...[...expenseCats, ...INCOME_CATEGORIES].map((c) => ({ value: c, label: c }))]}
+              options={[{ value: '', label: 'All categories' }, ...filterCats.map((c) => ({ value: c, label: c }))]}
             />
             <Select
               value={status}

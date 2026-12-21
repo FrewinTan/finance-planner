@@ -1,32 +1,29 @@
-import { useState } from 'react';
+import AddCategoryRow from './AddCategoryRow.jsx';
 import FillMenu from './FillMenu.jsx';
 import IncomePlan from './IncomePlan.jsx';
-import { IncomeIcon, TrendIcon, BudgetIcon, SavingsIcon } from './Icons.jsx';
-import { CATEGORIES } from '../lib/categorize.js';
+import SwipeRow from './SwipeRow.jsx';
+import Select from './Select.jsx';
+import { budgetCategories, confirmDelete, useMenu } from '../lib/menus.js';
+import { SlidersIcon, IncomeIcon, TrendIcon, BudgetIcon, SavingsIcon } from './Icons.jsx';
 import {
   planningIncome,
   projectedIncome,
   totalIncome,
   spendingByCategory,
-  expenseCategories,
   budgetFor,
   monthLabel,
   shiftMonth,
 } from '../lib/store.js';
 
 export default function Budget({ state, update, fmt, month }) {
-  const [newCategory, setNewCategory] = useState('');
-  const [error, setError] = useState('');
-  const [adding, setAdding] = useState(false);
-
-  const categories = expenseCategories(state);
-  const hidden = state.hiddenCategories || [];
+  const categories = budgetCategories(state, month);
+  const menu = useMenu('expense');
   const { budgets, from } = budgetFor(state, month);
   const prev = shiftMonth(month, -1);
   const prevBudget = budgetFor(state, prev);
   const prevTotal = Object.values(prevBudget.budgets).reduce((s, v) => s + (Number(v) || 0), 0);
-  const spent = spendingByCategory(state.transactions, month);
-  const lastMonthSpent = spendingByCategory(state.transactions, prev);
+  const spent = spendingByCategory(state.transactions, month, state.customIncome);
+  const lastMonthSpent = spendingByCategory(state.transactions, prev, state.customIncome);
   const plan = planningIncome(state, month);
   const income = plan.amount;
   const actual = totalIncome(state, month);
@@ -60,53 +57,6 @@ export default function Budget({ state, update, fmt, month }) {
     });
   const copyLastBudget = () => setMonthBudget(() => ({ ...prevBudget.budgets }));
   const useDefaults = () => setMonthBudget((b) => ({ ...b, ...state.budgets }));
-
-  const cancelAdding = () => {
-    setAdding(false);
-    setNewCategory('');
-    setError('');
-  };
-  // Runs on Enter or when you click away: an empty name cancels, anything else is added.
-  const commitCategory = () => {
-    const name = newCategory.trim().replace(/\s+/g, ' ');
-    if (!name) return cancelAdding();
-    const same = (c) => c.toLowerCase() === name.toLowerCase();
-    if (categories.some(same) || CATEGORIES.filter((c) => !categories.includes(c)).some((c) => same(c) && !hidden.includes(c))) {
-      setError(`There's already a category called ${name}.`);
-      return;
-    }
-    // A built-in category you deleted comes back; anything else is a new one.
-    const builtIn = hidden.find(same);
-    update((s) =>
-      builtIn
-        ? { hiddenCategories: (s.hiddenCategories || []).filter((c) => c !== builtIn) }
-        : { customCategories: [...(s.customCategories || []), name] },
-    );
-    cancelAdding();
-  };
-
-  // Removing a category moves its transactions to Others and forgets its budgets and rules.
-  // Any category can go: its transactions move to Others (or, when deleting
-  // Others, to your first remaining category). Built-in ones are only hidden.
-  const removeCategory = (name) => {
-    const rest = categories.filter((c) => c !== name);
-    if (!rest.length) return window.alert('You need at least one expense category.');
-    const target = rest.includes('Others') ? 'Others' : rest[0];
-    const used = state.transactions.filter((t) => t.category === name).length;
-    if (used && !window.confirm(`${used} transaction${used === 1 ? '' : 's'} in ${name} will move to ${target}. Remove ${name}?`)) return;
-    const drop = (b) => {
-      const { [name]: _, ...rest } = b || {};
-      return rest;
-    };
-    update((s) => ({
-      customCategories: (s.customCategories || []).filter((c) => c !== name),
-      hiddenCategories: CATEGORIES.includes(name) ? [...new Set([...(s.hiddenCategories || []), name])] : s.hiddenCategories || [],
-      transactions: s.transactions.map((t) => (t.category === name ? { ...t, category: target } : t)),
-      rules: Object.fromEntries(Object.entries(s.rules).filter(([, c]) => c !== name)),
-      budgets: drop(s.budgets),
-      budgetsByMonth: Object.fromEntries(Object.entries(s.budgetsByMonth || {}).map(([m, b]) => [m, drop(b)])),
-    }));
-  };
 
   return (
     <div className="stack">
@@ -156,7 +106,7 @@ export default function Budget({ state, update, fmt, month }) {
         </div>
       </section>
 
-      <IncomePlan state={state} fmt={fmt} month={month} ended={plan.source === 'actual'} onChange={setSources} />
+      <IncomePlan state={state} fmt={fmt} month={month} ended={plan.source === 'actual'} update={update} onChange={setSources} />
 
       <section className="card">
         <div className="toolbar">
@@ -167,6 +117,7 @@ export default function Budget({ state, update, fmt, month }) {
             </p>
           </div>
           <span className="spacer" />
+          <Select value={null} className="export" options={[]} edit={[menu.section]} editOnly aria-label="Choose which expense categories to show" trigger={<><SlidersIcon />Edit</>} />
           <FillMenu
             label="Fill budget"
             title="Fill this month's budget"
@@ -194,8 +145,9 @@ export default function Budget({ state, update, fmt, month }) {
                 const b = budgets[c];
                 const s = spent[c] || 0;
                 const left = (Number(b) || 0) - s;
+                const over = b != null && left < 0;
                 return (
-                  <tr key={c}>
+                  <SwipeRow key={c} bare={!b && !s}>
                     <td>{c}</td>
                     <td className="num">
                       <input
@@ -209,46 +161,23 @@ export default function Budget({ state, update, fmt, month }) {
                         aria-label={`${c} budget`}
                       />
                     </td>
-                    <td className="num" data-label="Spent">{s ? fmt(s) : '—'}</td>
-                    <td data-label="Remaining" className={`num ${b == null ? '' : left < 0 ? 'bad' : left > 0 ? 'good' : ''}`}>
-                      {b == null ? '—' : left < 0 ? `⚠ ${fmt(-left)} over` : fmt(left)}
+                    <td className="num">
+                      <span className="wide-only">{s ? fmt(s) : '—'}</span>
+                      <span className="phone-only"><b>{fmt(s)}</b> {b ? `of ${fmt(b)}` : 'spent'}</span>
+                    </td>
+                    <td className={`num ${b == null ? '' : left < 0 ? 'bad' : left > 0 ? 'good' : ''}`}>
+                      {b == null ? <><span className="wide-only">—</span><span className="phone-only muted">No budget</span></> : left < 0 ? `⚠ ${fmt(-left)} over` : <>{fmt(left)}<span className="phone-only">&nbsp;left</span></>}
                     </td>
                     <td className="action">
-                      <button className="icon" onClick={() => removeCategory(c)} aria-label={`Remove ${c}`} title="Remove category">
-                        ×
-                      </button>
+                      <button className="icon" onClick={() => confirmDelete(state, update, 'expense', c)} aria-label={`Remove ${c}`} title="Remove category">Delete</button>
                     </td>
-                  </tr>
+                    <td className="budget-bar" aria-hidden="true">
+                      <span className="track"><span className={`fill ${over ? 'over' : ''}`} style={{ width: `${b ? Math.max(0, Math.min(100, (s / b) * 100)) : over ? 100 : 0}%` }} /></span>
+                    </td>
+                  </SwipeRow>
                 );
               })}
-              <tr className="add-category-row">
-                <td colSpan={5}>
-                  {adding ? (
-                    <>
-                      <input
-                        autoFocus
-                        className="add-category-input"
-                        value={newCategory}
-                        onChange={(e) => {
-                          setNewCategory(e.target.value);
-                          setError('');
-                        }}
-                        onBlur={commitCategory}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') commitCategory();
-                          if (e.key === 'Escape') cancelAdding();
-                        }}
-                        placeholder="Name, e.g. Gifts"
-                        aria-label="New category name"
-                        maxLength={30}
-                      />
-                      {error && <span className="bad add-category-error">{error}</span>}
-                    </>
-                  ) : (
-                    <button className="add-row-link" onClick={() => setAdding(true)}>+ Add category</button>
-                  )}
-                </td>
-              </tr>
+              <AddCategoryRow state={state} update={update} list="expense" label="+ Add category" placeholder="Name, e.g. Gifts" />
               <tr className="savings-row">
                 <td>
                   Savings <span className="auto-tag" title="Income minus everything budgeted above">Auto</span>
@@ -268,6 +197,7 @@ export default function Budget({ state, update, fmt, month }) {
         </div>
         <p className="muted hint">
           Each month keeps its own budget. A month you haven't changed uses the default budget.
+          <span className="phone-only">Swipe a category left to delete it.</span>
         </p>
       </section>
     </div>

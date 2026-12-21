@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { parsePlan, planStats, BASE } from '../lib/portfolio.js';
+import RowToggle, { useFold } from './RowToggle.jsx';
 import BrokerSelect from './BrokerSelect.jsx';
 
 const COLUMNS = 11;
@@ -110,6 +111,7 @@ export default function InvestmentPlan({ state, update, fmt, onBought, loadQuote
   const plan = state.plan || [];
   const quotes = state.quotes || {};
   const holdings = state.holdings || [];
+  const fold = useFold();
   const [importing, setImporting] = useState(false);
   const [paste, setPaste] = useState('');
   const [busy, setBusy] = useState(false);
@@ -157,7 +159,7 @@ export default function InvestmentPlan({ state, update, fmt, onBought, loadQuote
 
   return (
     <section className="card">
-      <div className="card-head">
+      <div className="card-head plan-head">
         <div>
           <h2>Investment plan</h2>
           <p className="muted">
@@ -219,17 +221,23 @@ export default function InvestmentPlan({ state, update, fmt, onBought, loadQuote
                   </td>
                 </tr>
                 {group.map(({ p, s }) => (
-                  <tr key={p.id} className={!s.sell && s.left === 0 && p.qty ? 'done' : ''}>
+                  <tr key={p.id} className={`fold ${fold.isOpen(p.id) ? 'open' : ''} ${!s.sell && s.left === 0 && p.qty ? 'done' : ''}`}>
                     <td>
+                      <RowToggle open={fold.isOpen(p.id)} onClick={() => fold.toggle(p.id)} label={p.symbol} />
                       <span className="holding-name">
                         <b>{p.symbol}</b>
                         <span className="muted">{p.unknown ? 'Symbol not found' : p.name}</span>
+                        <span className="plan-brief">
+                          <b className={s.sell ? 'bad' : 'good'}>{s.sell ? 'Sell' : 'Buy'}</b>
+                          {p.qty ? ` ${+p.qty}` : ''}
+                          {p.target ? ` at ${s.currency ? priceIn(+p.target, s.currency) : p.target}` : ''}
+                        </span>
                       </span>
                     </td>
                     <td data-label="Brokerage">
                       <BrokerSelect value={p.brokerage} onChange={(brokerage) => edit(p.id, { brokerage })} aria-label={`Brokerage for ${p.symbol}`} />
                     </td>
-                    <td><SideToggle side={p.side} onChange={(side) => edit(p.id, { side })} /></td>
+                    <td data-label="Buy / Sell"><SideToggle side={p.side} onChange={(side) => edit(p.id, { side })} /></td>
                     <td data-label="Currency">{s.currency || <span className="muted">—</span>}</td>
                     <td className="num" data-label="Buy price">
                       <input className="cell-input num-input" type="number" min="0" step="any" value={p.target} placeholder="—" onChange={(e) => edit(p.id, { target: e.target.value })} aria-label={`Target price for ${p.symbol}`} />
@@ -278,7 +286,7 @@ export default function InvestmentPlan({ state, update, fmt, onBought, loadQuote
                             Bought
                           </button>
                         )}
-                        <button className="icon" onClick={() => remove(p)} aria-label={`Remove ${p.symbol} from plan`} title="Remove">×</button>
+                        <button className="icon" onClick={() => remove(p)} aria-label={`Remove ${p.symbol} from plan`} title="Remove">×<span className="phone-only">Remove</span></button>
                       </span>
                     </td>
                   </tr>

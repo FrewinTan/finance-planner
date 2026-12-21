@@ -29,7 +29,7 @@ export default function Cashflow({ state, fmt, month, setMonth }) {
   const data = months.map((m) => ({
     m,
     income: Math.max(0, totalIncome(state, m)),
-    expense: Math.max(0, Object.values(spendingByCategory(state.transactions, m)).reduce((a, b) => a + b, 0)),
+    expense: Math.max(0, Object.values(spendingByCategory(state.transactions, m, state.customIncome)).reduce((a, b) => a + b, 0)),
   }));
   const net = data.reduce((s, d) => s + d.income - d.expense, 0);
 

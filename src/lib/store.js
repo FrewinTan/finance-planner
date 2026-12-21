@@ -16,9 +16,10 @@ export const EMPTY = {
   transactions: [],
   rules: {},
   budgets: { ...DEFAULT_BUDGET }, // the default budget: used by any month without its own
-  hiddenCategories: [], // built-in expense categories you've deleted
+  hiddenCategories: [], // built-in expense and income categories you've deleted
   budgetsByMonth: {}, // month → { category: amount }
   customCategories: [], // expense categories you've added
+  customIncome: [], // income sources you've added
   batches: [], // uploads: { id, name, createdAt, savedAt, files: [{ name, account, month, count }] }
   income: [],
   ownAccounts: [], // your account numbers, read from uploaded statements
@@ -33,6 +34,7 @@ export const EMPTY = {
 // Brings data saved by earlier versions onto the current category list.
 function migrate(state) {
   const custom = state.customCategories || [];
+  const allCustom = [...custom, ...(state.customIncome || [])];
   const budgets = {};
   for (const [c, v] of Object.entries(state.budgets)) {
     const n = migrateCategory(c, 'debit', custom);
@@ -75,9 +77,9 @@ function migrate(state) {
     settings,
     batches,
     budgets,
-    rules: Object.fromEntries(Object.entries(state.rules).map(([k, c]) => [k, migrateCategory(c, undefined, custom)])),
+    rules: Object.fromEntries(Object.entries(state.rules).map(([k, c]) => [k, migrateCategory(c, undefined, allCustom)])),
     transactions: state.transactions.map((t) => {
-      let category = migrateCategory(t.category, t.type, custom);
+      let category = migrateCategory(t.category, t.type, t.type === 'debit' ? custom : allCustom);
       // Rows still in the catch-all category get another go with the current
       // keywords (e.g. ActiveSG → Gym), unless you chose the category yourself.
       if (!t.manualCategory && category === (t.type === 'credit' ? 'Miscellaneous' : 'Others')) {
@@ -312,19 +314,22 @@ export function paybackInfo(transactions) {
   return { isPayback, linkedBills, paid, excess, bills };
 }
 
+// customIncome: income sources you've added, wherever it's taken below.
+const isIncome = (category, customIncome) => INCOME_CATEGORIES.includes(category) || (customIncome || []).includes(category);
+
 // The income category a payback's leftover is counted under.
-export const excessCategory = (t) => (INCOME_CATEGORIES.includes(t.category) ? t.category : 'Miscellaneous');
+export const excessCategory = (t, customIncome) => (isIncome(t.category, customIncome) ? t.category : 'Miscellaneous');
 
 // What an expense really cost you once paybacks are taken off (never below zero).
 export const yourShare = (t, paid) => Math.max(0, t.amount - (paid[t.id] || 0));
 
 // Net spending per expense category: counted expenses minus counted refunds.
 // Paybacks reduce the bill they belong to, in that bill's month.
-export function spendingByCategory(transactions, month) {
+export function spendingByCategory(transactions, month, customIncome) {
   const { isPayback, paid } = paybackInfo(transactions);
   const out = {};
   for (const t of transactions) {
-    if (t.ignored || isPayback(t) || INCOME_CATEGORIES.includes(t.category) || (month && !t.date.startsWith(month))) continue;
+    if (t.ignored || isPayback(t) || isIncome(t.category, customIncome) || (month && !t.date.startsWith(month))) continue;
     out[t.category] = (out[t.category] || 0) + (t.type === 'credit' ? -t.amount : yourShare(t, paid));
   }
   return out;
@@ -332,7 +337,7 @@ export function spendingByCategory(transactions, month) {
 
 // Actual income for a month: counted income found in your statements.
 export const totalIncome = (state, month) =>
-  Object.values(statementIncome(state.transactions, month)).reduce((a, b) => a + b, 0);
+  Object.values(statementIncome(state.transactions, month, state.customIncome)).reduce((a, b) => a + b, 0);
 
 // The income you've projected for a month on the Budget tab, by source, or null
 // if none.
@@ -358,21 +363,22 @@ export function planningIncome(state, month) {
 }
 
 // Net spending for one month across expense categories.
-export const monthSpending = (transactions, month) =>
-  Object.values(spendingByCategory(transactions, month)).reduce((a, b) => a + b, 0);
+export const monthSpending = (transactions, month, customIncome) =>
+  Object.values(spendingByCategory(transactions, month, customIncome)).reduce((a, b) => a + b, 0);
 
 // Counted income found in statements (e.g. tuition fees), per income category.
-export function statementIncome(transactions, month) {
+export function statementIncome(transactions, month, customIncome) {
   const out = {};
   const { isPayback, excess } = paybackInfo(transactions);
   for (const t of transactions) {
     if (t.ignored || (month && !t.date.startsWith(month))) continue;
     if (isPayback(t)) {
       // Only what a payback had left over after its bills is income.
-      if (excess[t.id]) out[excessCategory(t)] = (out[excessCategory(t)] || 0) + excess[t.id];
+      const c = excessCategory(t, customIncome);
+      if (excess[t.id]) out[c] = (out[c] || 0) + excess[t.id];
       continue;
     }
-    if (!INCOME_CATEGORIES.includes(t.category)) continue;
+    if (!isIncome(t.category, customIncome)) continue;
     out[t.category] = (out[t.category] || 0) + (t.type === 'credit' ? t.amount : -t.amount);
   }
   return out;

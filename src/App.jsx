@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
 import { BudgetIcon, ChartIcon, FileIcon, HomeIcon, ListIcon, WalletIcon } from './components/Icons.jsx';
+import { MenuContext } from './lib/menus.js';
 import { usePersistentState, clearBrowserCopy, currentMonth, monthLabel, shiftMonth, draftBatch, batchName, expenseCategories, fallbackExpense } from './lib/store.js';
-import { categorize, merchantKey, isNotCounted } from './lib/categorize.js';
+import { INCOME_CATEGORIES, categorize, merchantKey, isNotCounted } from './lib/categorize.js';
 import { mentionsAccount } from './lib/parseStatement.js';
 import { announceSignedOut } from './lib/session.js';
 import Dashboard from './components/Dashboard.jsx';
@@ -52,6 +53,7 @@ export default function App({ session }) {
       let category = t.category || categorize(t.description, t.type, state.rules, state.customCategories);
       // A category you've deleted goes to your fallback instead.
       if (t.type === 'debit' && !expenseCategories(state).includes(category)) category = fallbackExpense(state);
+      if (t.type === 'credit' && INCOME_CATEGORIES.includes(category) && state.hiddenCategories?.includes(category)) category = 'Miscellaneous';
       fresh.push({ ...t, category, ignored: t.ignored ?? notCounted(t) });
     }
     const newBatch = { id: `batch|${Date.now()}`, name: '', createdAt: new Date().toISOString(), saved: false, files: [] };
@@ -123,6 +125,7 @@ export default function App({ session }) {
   const shared = { state, update, fmt, month, setMonth };
 
   return (
+    <MenuContext.Provider value={{ state, update }}>
     <div className="app">
       <header className="topbar">
         <h1 className="brand">
@@ -171,6 +174,7 @@ export default function App({ session }) {
         come from Yahoo Finance: only the ticker symbols are sent.
       </footer>
     </div>
+    </MenuContext.Provider>
   );
 }
 

@@ -129,7 +129,7 @@ export default function Investments({ state, update, fmt }) {
 
   return (
     <div className="stack">
-      <section className="tiles">
+      <section className="tiles invest-tiles">
         <Tile label="Lifetime portfolio value" icon={<WalletIcon />} value={fmt(life.value)} note={life.received ? `What you hold + ${fmt(life.received)} from sales` : 'What you hold + what you sell'} />
         <Tile label="Portfolio value" icon={<ChartIcon />} value={fmt(totals.value)} note={updated ? `Prices updated ${ago(updated)}` : 'Add a holding to start'} />
         <Tile label="Invested" icon={<CoinsIcon />} value={fmt(totals.cost)} note={`${totals.held} ${totals.held === 1 ? 'holding' : 'holdings'}`} />
@@ -150,7 +150,7 @@ export default function Investments({ state, update, fmt }) {
       </section>
 
       <section className="card">
-        <div className="card-head">
+        <div className="card-head holdings-head">
           <div>
             <h2>Holdings</h2>
             <p className="muted">Prices from Yahoo Finance, converted to {BASE} at today's rate.</p>

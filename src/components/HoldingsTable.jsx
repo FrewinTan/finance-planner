@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react';
 import { BASE, salesTotals } from '../lib/portfolio.js';
 import BrokerSelect from './BrokerSelect.jsx';
+import RowToggle, { useFold } from './RowToggle.jsx';
 import SalesList from './SalesList.jsx';
 
 // What you hold, one row per stock. Sales of stocks you've sold out of are
@@ -8,6 +9,7 @@ import SalesList from './SalesList.jsx';
 export default function HoldingsTable({ rows, sales, quotes, onEdit, onSell, onRemove, onUndo, format }) {
   const { fmt, inCurrency, signed, percent, tone } = format;
   const [open, setOpen] = useState(() => new Set()); // symbols, and 'sold-out'
+  const fold = useFold();
   const toggle = (key) =>
     setOpen((prev) => {
       const next = new Set(prev);
@@ -49,8 +51,9 @@ export default function HoldingsTable({ rows, sales, quotes, onEdit, onSell, onR
                 );
                 return (
                   <Fragment key={h.id}>
-                    <tr>
+                    <tr className={`fold ${fold.isOpen(h.id) ? 'open' : ''}`}>
                       <td>
+                        <RowToggle open={fold.isOpen(h.id)} onClick={() => fold.toggle(h.id)} label={h.symbol} />
                         <span className="desc-cell">
                           <span className={`avatar s${slot}`} aria-hidden="true">{h.symbol.replace(/[^A-Z0-9]/g, '').slice(0, 3)}</span>
                           <span className="holding-name">
@@ -101,12 +104,12 @@ export default function HoldingsTable({ rows, sales, quotes, onEdit, onSell, onR
                       <td className="action">
                         <span className="plan-actions">
                           <button className="row-button" onClick={() => onSell(h)} aria-label={`Sell ${h.symbol}`} title="Record a sale">Sell</button>
-                          <button className="icon" onClick={() => onRemove(h)} aria-label={`Remove ${h.symbol}`} title="Remove, for mistakes">×</button>
+                          <button className="icon" onClick={() => onRemove(h)} aria-label={`Remove ${h.symbol}`} title="Remove, for mistakes">×<span className="phone-only">Remove</span></button>
                         </span>
                       </td>
                     </tr>
                     {salesOpen && sold.length > 0 && (
-                      <tr className="sales-row">
+                      <tr className={`sales-row ${fold.isOpen(h.id) ? 'open' : ''}`}>
                         <td colSpan={10}>{list(sold)}</td>
                       </tr>
                     )}
