@@ -1,0 +1,278 @@
+import {
+  projectedIncome,
+  totalIncome,
+  spendingByCategory,
+  monthLabel,
+  paybackInfo,
+  yourShare,
+  expenseCategories,
+  budgetFor,
+  planningIncome,
+  currentMonth,
+} from '../lib/store.js';
+import Cashflow from './Cashflow.jsx';
+import SpendingPie from './SpendingPie.jsx';
+import SavingsGoals from './SavingsGoals.jsx';
+import Tile from './Tile.jsx';
+import usePrices from '../lib/usePrices.js';
+import DashboardGrid from './DashboardGrid.jsx';
+import InvestmentTotal from './InvestmentTotal.jsx';
+import {
+  IncomeIcon,
+  ExpenseIcon,
+  SavingsIcon,
+  BudgetIcon,
+} from './Icons.jsx';
+
+export default function Dashboard({
+  state,
+  update,
+  fmt,
+  month,
+  setMonth,
+  goTo,
+}) {
+  // Current prices, for the investment total and an investments goal.
+  const { loading } = usePrices(state.holdings, state.quotes, update);
+  const income = totalIncome(state, month);
+  const projected = projectedIncome(state, month);
+  const spent = spendingByCategory(state.transactions, month);
+  const totalSpent = Object.values(spent).reduce((a, b) => a + b, 0);
+  const categories = expenseCategories(state);
+  const { budgets } = budgetFor(state, month);
+  const totalBudget = categories.reduce(
+    (s, c) => s + (Number(budgets[c]) || 0),
+    0,
+  );
+  // Savings as planned on the Budget tab: income minus everything budgeted.
+  const savings = planningIncome(state, month).amount - totalBudget;
+  const left = income - totalSpent;
+
+  const cats = [...new Set([...categories, ...Object.keys(spent)])]
+    .map((c) => ({
+      c,
+      spent: Math.max(0, spent[c] || 0),
+      budget: Number(budgets[c]) || 0,
+    }))
+    .filter((r) => r.spent > 0 || r.budget > 0)
+    .sort((a, b) => b.spent - a.spent);
+  const scale = Math.max(1, ...cats.map((r) => Math.max(r.spent, r.budget)));
+
+  // Biggest expenses by your share, after friends' paybacks.
+  const { paid } = paybackInfo(state.transactions);
+  const biggest = state.transactions
+    .filter((t) => !t.ignored && t.type === 'debit' && t.date.startsWith(month))
+    .map((t) => ({ ...t, share: yourShare(t, paid) }))
+    .filter((t) => t.share > 0)
+    .sort((a, b) => b.share - a.share)
+    .slice(0, 5);
+
+  const daysInMonth = new Date(
+    +month.slice(0, 4),
+    +month.slice(5),
+    0,
+  ).getDate();
+  const isCurrent = month === currentMonth();
+  const dayOfMonth = isCurrent ? new Date().getDate() : daysInMonth;
+
+  // Every card on the dashboard: you can hide, re-add and reorder them.
+  const widgets = [
+    {
+      id: 'income',
+      title: 'Income',
+      size: 'tile',
+      render: () => (
+        <Tile
+          label='Income'
+          icon={<IncomeIcon />}
+          value={fmt(income)}
+          note={
+            projected !== null
+              ? `Projected ${fmt(projected)}`
+              : 'From your statements'
+          }
+        />
+      ),
+    },
+    {
+      id: 'expense',
+      title: 'Expense',
+      size: 'tile',
+      render: () => (
+        <Tile
+          label='Expense'
+          icon={<ExpenseIcon />}
+          value={fmt(totalSpent)}
+          note={
+            totalSpent > 0
+              ? `${fmt(totalSpent / dayOfMonth)} a day on average`
+              : 'No counted spending yet'
+          }
+        />
+      ),
+    },
+    {
+      id: 'savings',
+      title: 'Savings',
+      size: 'tile',
+      render: () => (
+        <Tile
+          label='Savings'
+          icon={<SavingsIcon />}
+          value={`${savings < 0 ? '⚠ −' : ''}${fmt(Math.abs(savings))}`}
+          tone={savings < 0 ? 'bad' : 'good'}
+          note={
+            <>
+              Saved so far{' '}
+              <b className={left < 0 ? 'bad' : 'good'}>
+                {left < 0 ? '−' : ''}
+                {fmt(Math.abs(left))}
+              </b>
+            </>
+          }
+        />
+      ),
+    },
+    {
+      id: 'budget-used',
+      title: 'Budget used',
+      size: 'tile',
+      render: () => (
+        <Tile
+          label='Budget used'
+          icon={<BudgetIcon />}
+          value={
+            totalBudget
+              ? `${Math.round((totalSpent / totalBudget) * 100)}%`
+              : '—'
+          }
+          tone={totalBudget && totalSpent > totalBudget ? 'bad' : ''}
+          note={
+            totalBudget
+              ? `${fmt(totalSpent)} of ${fmt(totalBudget)}`
+              : 'No budget set'
+          }
+        />
+      ),
+    },
+    {
+      id: 'investment-total',
+      title: 'Investment total',
+      size: 'full',
+      render: () => (
+        <InvestmentTotal
+          state={state}
+          loading={loading}
+          fmt={fmt}
+          goTo={goTo}
+        />
+      ),
+    },
+    {
+      id: 'cashflow',
+      title: 'Cashflow',
+      size: 'full',
+      render: () => (
+        <Cashflow state={state} fmt={fmt} month={month} setMonth={setMonth} />
+      ),
+    },
+    {
+      id: 'goals',
+      title: 'Savings goals',
+      size: 'full',
+      render: () => (
+        <SavingsGoals state={state} update={update} goTo={goTo} />
+      ),
+    },
+    {
+      id: 'spending-breakdown',
+      title: 'Spending breakdown',
+      size: 'half',
+      render: () => (
+        <SpendingPie
+          spent={spent}
+          categories={categories}
+          custom={state.customCategories || []}
+          fmt={fmt}
+          month={month}
+        />
+      ),
+    },
+    {
+      id: 'spending-vs-budget',
+      title: 'Spending vs budget',
+      size: 'half',
+      render: () => (
+        <section className='card'>
+          <h2>Spending vs budget · {monthLabel(month)}</h2>
+          {cats.length === 0 ? (
+            <p className='empty'>Nothing counted this month.</p>
+          ) : (
+            <ul className='bars' aria-label='Spending by category'>
+              {cats.map(({ c, spent: s, budget: b }) => {
+                const over = b > 0 && s > b;
+                return (
+                  <li key={c}>
+                    <div className='bar-head'>
+                      <span>{c}</span>
+                      <span className={over ? 'bad' : 'muted'}>
+                        {fmt(s)}
+                        {b > 0 && ` of ${fmt(b)}`}
+                      </span>
+                    </div>
+                    <div className='track'>
+                      <div
+                        className={`fill ${over ? 'over' : ''}`}
+                        style={{ width: `${(s / scale) * 100}%` }}
+                      />
+                      {b > 0 && (
+                        <div
+                          className='marker'
+                          style={{ left: `${(b / scale) * 100}%` }}
+                          title={`Budget ${fmt(b)}`}
+                        />
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {cats.some((r) => r.budget) && (
+            <p className='muted hint'>
+              The thin line on each bar marks its budget.
+            </p>
+          )}
+        </section>
+      ),
+    },
+    {
+      id: 'biggest',
+      title: 'Biggest expenses',
+      size: 'full',
+      render: () => (
+        <section className='card'>
+          <h2>Biggest expenses · {monthLabel(month)}</h2>
+          {biggest.length === 0 ? (
+            <p className='empty'>None this month.</p>
+          ) : (
+            <table>
+              <tbody>
+                {biggest.map((t) => (
+                  <tr key={t.id}>
+                    <td className='nowrap muted'>{t.date.slice(5)}</td>
+                    <td>{t.description}</td>
+                    <td className='muted'>{t.category}</td>
+                    <td className='num'>{fmt(t.share)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      ),
+    },
+  ];
+
+  return <DashboardGrid widgets={widgets} state={state} update={update} />;
+}

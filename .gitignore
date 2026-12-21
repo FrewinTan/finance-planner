@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.vercel/
+.DS_Store
+*.log
+
+# Secrets
+.env*
+!.env.example
+
+# Your own financial data: never commit
+data/
+statements/
+*.sqlite*
+*.pdf
+*.csv
