@@ -13,7 +13,7 @@ export default function SpendingPie({ spent, categories, custom, fmt, month }) {
 
   return (
     <section className="card">
-      <h2>Spending breakdown · {monthLabel(month)}</h2>
+      <h3>Spending breakdown</h3>
       {any ? (
         <Donut segments={segments} fmt={fmt} label={`Spending in ${monthLabel(month)}`} />
       ) : (

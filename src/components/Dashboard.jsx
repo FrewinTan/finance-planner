@@ -18,13 +18,12 @@ import Tile from './Tile.jsx';
 import usePrices from '../lib/usePrices.js';
 import DashboardGrid from './DashboardGrid.jsx';
 import InvestmentTotal from './InvestmentTotal.jsx';
-import {
-  SlidersIcon,
-  IncomeIcon,
-  ExpenseIcon,
-  SavingsIcon,
-  BudgetIcon,
-} from './Icons.jsx';
+import PortfolioValue from './PortfolioValue.jsx';
+import RiskScore from './RiskScore.jsx';
+import AllocationPerformance from './AllocationPerformance.jsx';
+import Accounts from './Accounts.jsx';
+import IncomeTrend from './IncomeTrend.jsx';
+import { SlidersIcon, IncomeIcon, ExpenseIcon, SavingsIcon, BudgetIcon } from './Icons.jsx';
 
 export default function Dashboard({
   state,
@@ -82,6 +81,7 @@ export default function Dashboard({
   const widgets = [
     {
       id: 'income',
+      section: 'month',
       title: 'Income',
       size: 'tile',
       render: () => (
@@ -99,6 +99,7 @@ export default function Dashboard({
     },
     {
       id: 'expense',
+      section: 'month',
       title: 'Expense',
       size: 'tile',
       render: () => (
@@ -116,6 +117,7 @@ export default function Dashboard({
     },
     {
       id: 'savings',
+      section: 'month',
       title: 'Planned savings',
       size: 'tile',
       render: () => (
@@ -138,6 +140,7 @@ export default function Dashboard({
     },
     {
       id: 'budget-used',
+      section: 'month',
       title: 'Budget used',
       size: 'tile',
       render: () => (
@@ -160,6 +163,7 @@ export default function Dashboard({
     },
     {
       id: 'investment-total',
+      section: 'wealth',
       title: 'Investment total',
       size: 'full',
       render: () => (
@@ -172,15 +176,45 @@ export default function Dashboard({
       ),
     },
     {
+      id: 'portfolio-value',
+      section: 'wealth',
+      title: 'Portfolio value',
+      size: 'two-thirds',
+      render: () => <PortfolioValue state={state} update={update} fmt={fmt} />,
+    },
+    {
+      id: 'risk-score',
+      section: 'wealth',
+      title: 'Risk score',
+      size: 'third',
+      render: () => <RiskScore state={state} />,
+    },
+    {
+      id: 'allocation',
+      section: 'wealth',
+      title: 'Allocation performance',
+      size: 'half',
+      render: () => <AllocationPerformance state={state} update={update} fmt={fmt} />,
+    },
+    {
+      id: 'accounts',
+      section: 'wealth',
+      title: 'Accounts',
+      size: 'half',
+      render: () => <Accounts state={state} update={update} fmt={fmt} goTo={goTo} />,
+    },
+    {
       id: 'cashflow',
+      section: 'wealth',
       title: 'Cashflow',
       size: 'full',
       render: () => (
-        <Cashflow state={state} fmt={fmt} month={month} setMonth={setMonth} />
+        <Cashflow state={state} update={update} fmt={fmt} month={month} setMonth={setMonth} />
       ),
     },
     {
       id: 'goals',
+      section: 'wealth',
       title: 'Savings goals',
       size: 'full',
       render: () => (
@@ -189,6 +223,7 @@ export default function Dashboard({
     },
     {
       id: 'spending-breakdown',
+      section: 'month',
       title: 'Spending breakdown',
       size: 'half',
       render: () => (
@@ -203,12 +238,13 @@ export default function Dashboard({
     },
     {
       id: 'spending-vs-budget',
+      section: 'month',
       title: 'Spending vs budget',
       size: 'half',
       render: () => (
         <section className='card'>
           <div className='card-head bars-head'>
-            <h2>Spending vs budget · {monthLabel(month)}</h2>
+            <h3>Spending vs budget</h3>
             <Select
               value={null}
               className='export'
@@ -266,12 +302,20 @@ export default function Dashboard({
       ),
     },
     {
+      id: 'income-trend',
+      section: 'month',
+      title: 'Income over time',
+      size: 'half',
+      render: () => <IncomeTrend state={state} update={update} fmt={fmt} month={month} />,
+    },
+    {
       id: 'biggest',
+      section: 'month',
       title: 'Biggest expenses',
-      size: 'full',
+      size: 'half',
       render: () => (
         <section className='card'>
-          <h2>Biggest expenses · {monthLabel(month)}</h2>
+          <h3>Biggest expenses</h3>
           {biggest.length === 0 ? (
             <p className='empty'>None this month.</p>
           ) : (
@@ -293,5 +337,11 @@ export default function Dashboard({
     },
   ];
 
-  return <DashboardGrid widgets={widgets} state={state} update={update} />;
+  // Today's month first, then the long view. Viewing another month names it.
+  const sections = [
+    { id: 'month', title: isCurrent ? 'This month' : monthLabel(month) },
+    { id: 'wealth', title: 'Savings and investments' },
+  ];
+
+  return <DashboardGrid widgets={widgets} sections={sections} state={state} update={update} />;
 }

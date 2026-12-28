@@ -166,7 +166,7 @@ export default function App({ session }) {
         )}
         {tab === 'Transactions' && <Transactions {...shared} updateTransaction={updateTransaction} goTo={setTab} />}
         {tab === 'Budget' && <Budget {...shared} />}
-        {tab === 'Investments' && <Investments {...shared} />}
+        {tab === 'Investments' && <Investments {...shared} goTo={setTab} />}
       </main>
       <footer>
         Statement PDFs are read in this browser and never uploaded. Your data is saved{' '}

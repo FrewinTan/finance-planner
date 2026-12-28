@@ -19,11 +19,16 @@ function arc(a0, a1) {
 
 // Width of a line of legend text in the page font, so columns can be sized to fit exactly.
 let ctx;
-function textWidth(text, weight) {
+function textWidth(text, weight, size = 14) {
   ctx ||= document.createElement('canvas').getContext('2d');
-  ctx.font = `${weight} 14px ${getComputedStyle(document.body).fontFamily}`;
+  ctx.font = `${weight} ${size}px ${getComputedStyle(document.body).fontFamily}`;
   return ctx.measureText(text).width;
 }
+
+// The largest size, up to `max`, at which text fits across the hole with room
+// to spare, so a long total never runs into the ring.
+const HOLE = 2 * r - 16;
+const fitSize = (text, weight, max) => Math.min(max, (max * HOLE) / textWidth(text, weight, max));
 
 // A donut with a two-column legend. segments: [{ name, amount, slot }], where
 // slot picks the fixed series colour (--s1 … --s11).
@@ -40,6 +45,8 @@ export default function Donut({ segments, fmt, label }) {
     return { ...p, a0, a1: angle };
   });
   const active = segs.find((s) => s.name === hover);
+  const centreLabel = active ? active.name : 'Total';
+  const centreValue = fmt(active ? active.amount : total);
 
   return (
     <div className="pie-wrap">
@@ -59,11 +66,11 @@ export default function Donut({ segments, fmt, label }) {
             onMouseEnter={() => setHover(s.name)}
           />
         ))}
-        <text x={C} y={C - 4} textAnchor="middle" className="pie-label">
-          {active ? active.name : 'Total'}
+        <text x={C} y={C - 4} textAnchor="middle" className="pie-label" style={{ fontSize: fitSize(centreLabel, 400, 11) }}>
+          {centreLabel}
         </text>
-        <text x={C} y={C + 14} textAnchor="middle" className="pie-value">
-          {fmt(active ? active.amount : total)}
+        <text x={C} y={C + 14} textAnchor="middle" className="pie-value" style={{ fontSize: fitSize(centreValue, 650, 14) }}>
+          {centreValue}
         </text>
       </svg>
       <ul

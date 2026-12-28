@@ -77,7 +77,7 @@ export default function Transactions({ state, update, fmt, updateTransaction, go
         </div>
 
         {draftCount > 0 && (
-          <p className="saved-note">
+          <p className="saved-note standing">
             {draftCount} new {draftCount === 1 ? 'transaction is' : 'transactions are'} waiting on the Statements tab.{' '}
             <button className="link" onClick={() => goTo('Statements')}>Review and save</button>
           </p>

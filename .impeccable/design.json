@@ -1,0 +1,765 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-27T16:48:46.747Z",
+  "title": "Design System: Finance Planner",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "displayName": "Ledger Ink",
+        "canonical": "#111113",
+        "dark": "#f4f4f5",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#262628",
+          "#454547",
+          "#666668",
+          "#89898b",
+          "#aeaeb0",
+          "#d1d1d2",
+          "#eeeef0"
+        ]
+      },
+      "ink-muted": {
+        "role": "primary",
+        "displayName": "Muted Ink",
+        "canonical": "#6e6e76",
+        "dark": "#a1a1aa",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#26262a",
+          "#44444a",
+          "#65656d",
+          "#888890",
+          "#adadb4",
+          "#d0d0d6",
+          "#eeeef2"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
+        "dark": "#18181b",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#aeaeae",
+          "#d1d1d1",
+          "#eeeeee"
+        ]
+      },
+      "desk": {
+        "role": "neutral",
+        "displayName": "Desk",
+        "canonical": "#f5f5f6",
+        "dark": "#0e0e10",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262627",
+          "#454545",
+          "#666667",
+          "#89898a",
+          "#aeaeae",
+          "#d1d1d1",
+          "#eeeeef"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e7e7ea",
+        "dark": "#2a2a2f",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#262628",
+          "#454547",
+          "#666668",
+          "#89898b",
+          "#aeaeb0",
+          "#d1d1d2",
+          "#eeeef0"
+        ]
+      },
+      "wash": {
+        "role": "neutral",
+        "displayName": "Wash",
+        "canonical": "#f0f0f2",
+        "dark": "#26262b",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#262627",
+          "#454546",
+          "#666667",
+          "#89898b",
+          "#aeaeaf",
+          "#d1d1d2",
+          "#eeeeef"
+        ]
+      },
+      "quiet-border": {
+        "role": "neutral",
+        "displayName": "Quiet Border",
+        "canonical": "#c4c4cc",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#26262a",
+          "#44444a",
+          "#65656c",
+          "#888890",
+          "#adadb4",
+          "#d0d0d5",
+          "#eeeef2"
+        ]
+      },
+      "gain-ink": {
+        "role": "signal",
+        "displayName": "Gain Ink",
+        "canonical": "#0f7a35",
+        "dark": "#4ade80",
+        "tonalRamp": [
+          "#001100",
+          "#00310a",
+          "#00551f",
+          "#107b36",
+          "#41a058",
+          "#79c286",
+          "#a9e2b2",
+          "#d3fbd8"
+        ]
+      },
+      "loss-ink": {
+        "role": "signal",
+        "displayName": "Loss Ink",
+        "canonical": "#c81e1e",
+        "dark": "#f87171",
+        "tonalRamp": [
+          "#260000",
+          "#550000",
+          "#880002",
+          "#bf0e14",
+          "#ea463d",
+          "#ff7f72",
+          "#ffb0a2",
+          "#ffd8cd"
+        ]
+      },
+      "gain-wash": {
+        "role": "signal",
+        "displayName": "Gain Wash",
+        "canonical": "#dcf3e6",
+        "dark": "#233a2e",
+        "tonalRamp": [
+          "#070d09",
+          "#1e2923",
+          "#3a4941",
+          "#586c61",
+          "#7a8f83",
+          "#a1b3a9",
+          "#c7d5cd",
+          "#e7f1ec"
+        ]
+      },
+      "loss-wash": {
+        "role": "signal",
+        "displayName": "Loss Wash",
+        "canonical": "#fde3df",
+        "dark": "#43282a",
+        "tonalRamp": [
+          "#100908",
+          "#2f2321",
+          "#51403e",
+          "#76605d",
+          "#9a837f",
+          "#bda9a6",
+          "#ddcdca",
+          "#f7ebea"
+        ]
+      },
+      "gain-fill": {
+        "role": "signal",
+        "displayName": "Gain Fill",
+        "canonical": "#a9dfb9",
+        "dark": "#86c79a",
+        "tonalRamp": [
+          "#010f05",
+          "#112d1b",
+          "#284f35",
+          "#407352",
+          "#649774",
+          "#90ba9c",
+          "#b9dbc3",
+          "#def6e4"
+        ]
+      },
+      "loss-fill": {
+        "role": "signal",
+        "displayName": "Loss Fill",
+        "canonical": "#f4a9a0",
+        "dark": "#e0958c",
+        "tonalRamp": [
+          "#190403",
+          "#3e1a17",
+          "#67342f",
+          "#93504a",
+          "#ba736c",
+          "#d99c95",
+          "#f4c3bd",
+          "#ffe5e0"
+        ]
+      },
+      "cashflow-in": {
+        "role": "signal",
+        "displayName": "Cashflow In",
+        "canonical": "#b5e3a1",
+        "dark": "#a9d79a",
+        "tonalRamp": [
+          "#030f00",
+          "#172d0b",
+          "#2f4f20",
+          "#4a7336",
+          "#6c9759",
+          "#96ba87",
+          "#bedbb2",
+          "#e1f6d8"
+        ]
+      },
+      "gain-mid": {
+        "role": "signal",
+        "displayName": "Gain Mid",
+        "canonical": "#2f8a5b",
+        "dark": "#8fd6ad",
+        "tonalRamp": [
+          "#001103",
+          "#003017",
+          "#015330",
+          "#17794b",
+          "#459d6d",
+          "#7bc097",
+          "#abe0be",
+          "#d4f9e1"
+        ]
+      },
+      "loss-mid": {
+        "role": "signal",
+        "displayName": "Loss Mid",
+        "canonical": "#c2554b",
+        "dark": "#f2a69d",
+        "tonalRamp": [
+          "#200000",
+          "#490d0b",
+          "#77251f",
+          "#a83e36",
+          "#d16358",
+          "#ee9085",
+          "#ffbbb1",
+          "#ffdfd7"
+        ]
+      },
+      "budget-marker": {
+        "role": "signal",
+        "displayName": "Budget Marker",
+        "canonical": "#2b2d42",
+        "dark": "#ecebf3",
+        "tonalRamp": [
+          "#0a0a12",
+          "#242532",
+          "#414356",
+          "#61647c",
+          "#8487a0",
+          "#a9acc2",
+          "#cdd0e1",
+          "#eceefa"
+        ]
+      },
+      "swipe-delete": {
+        "role": "signal",
+        "displayName": "Swipe Delete",
+        "canonical": "#d92d20",
+        "tonalRamp": [
+          "#270000",
+          "#560000",
+          "#8a0000",
+          "#c10200",
+          "#ed4333",
+          "#ff7e6c",
+          "#ffaf9e",
+          "#ffd7ca"
+        ]
+      },
+      "category-sky": {
+        "role": "category",
+        "displayName": "Sky",
+        "canonical": "#9dbff0",
+        "dark": "#86a9dd",
+        "tonalRamp": [
+          "#030b1a",
+          "#16273f",
+          "#2e4667",
+          "#496793",
+          "#6b8bb9",
+          "#94b0d7",
+          "#bdd3f2",
+          "#e0f0ff"
+        ]
+      },
+      "category-apricot": {
+        "role": "category",
+        "displayName": "Apricot",
+        "canonical": "#f7b48c",
+        "dark": "#e09f7c",
+        "tonalRamp": [
+          "#180500",
+          "#3d1d06",
+          "#65381a",
+          "#90552f",
+          "#b77852",
+          "#d6a081",
+          "#f2c7ae",
+          "#ffe7d5"
+        ]
+      },
+      "category-mint": {
+        "role": "category",
+        "displayName": "Mint",
+        "canonical": "#8fd9b9",
+        "dark": "#7cc4a5",
+        "tonalRamp": [
+          "#001007",
+          "#022f20",
+          "#15513c",
+          "#2a765a",
+          "#519a7c",
+          "#83bda3",
+          "#b0ddc8",
+          "#d7f7e8"
+        ]
+      },
+      "category-lilac": {
+        "role": "category",
+        "displayName": "Lilac",
+        "canonical": "#d0b3ef",
+        "dark": "#b79fdc",
+        "tonalRamp": [
+          "#0f0618",
+          "#2d1e3c",
+          "#4f3a63",
+          "#73588e",
+          "#977bb3",
+          "#b9a2d2",
+          "#dac8ef",
+          "#f5e8ff"
+        ]
+      },
+      "category-blush": {
+        "role": "category",
+        "displayName": "Blush",
+        "canonical": "#f5b8cf",
+        "dark": "#dca1b8",
+        "tonalRamp": [
+          "#16050c",
+          "#391c28",
+          "#5f3647",
+          "#885369",
+          "#ae768c",
+          "#cf9eb0",
+          "#ecc5d3",
+          "#ffe6f0"
+        ]
+      },
+      "category-butter": {
+        "role": "category",
+        "displayName": "Butter",
+        "canonical": "#f3d27a",
+        "dark": "#d8ba6c",
+        "tonalRamp": [
+          "#140900",
+          "#342400",
+          "#594100",
+          "#806100",
+          "#a48528",
+          "#c5ab67",
+          "#e4cf9b",
+          "#fceec8"
+        ]
+      },
+      "category-pistachio": {
+        "role": "category",
+        "displayName": "Pistachio",
+        "canonical": "#b9e3a0",
+        "dark": "#9fcb88",
+        "tonalRamp": [
+          "#040f00",
+          "#192d0a",
+          "#324e1e",
+          "#4d7234",
+          "#709657",
+          "#99ba85",
+          "#c0dbb1",
+          "#e2f6d8"
+        ]
+      },
+      "category-rose": {
+        "role": "category",
+        "displayName": "Rose",
+        "canonical": "#f2a7b0",
+        "dark": "#d98f99",
+        "tonalRamp": [
+          "#190407",
+          "#3d191f",
+          "#66333b",
+          "#924f59",
+          "#b8727b",
+          "#d89ba2",
+          "#f4c2c8",
+          "#ffe4e8"
+        ]
+      },
+      "category-aqua": {
+        "role": "category",
+        "displayName": "Aqua",
+        "canonical": "#a3dbe8",
+        "dark": "#8bc3d0",
+        "tonalRamp": [
+          "#000e12",
+          "#0c2b32",
+          "#224c55",
+          "#396f7b",
+          "#5d939f",
+          "#8bb7c1",
+          "#b6d8e0",
+          "#dbf4fa"
+        ]
+      },
+      "category-sand": {
+        "role": "category",
+        "displayName": "Sand",
+        "canonical": "#e3c7a1",
+        "dark": "#c9ad88",
+        "tonalRamp": [
+          "#120901",
+          "#312410",
+          "#544126",
+          "#7a613e",
+          "#9f8460",
+          "#c0aa8c",
+          "#e0ceb6",
+          "#f9ecdb"
+        ]
+      },
+      "category-periwinkle": {
+        "role": "category",
+        "displayName": "Periwinkle",
+        "canonical": "#c3bdf0",
+        "dark": "#a49ddb",
+        "tonalRamp": [
+          "#0b0818",
+          "#26223b",
+          "#453f62",
+          "#655f8c",
+          "#8882b2",
+          "#ada8d1",
+          "#d0cded",
+          "#eeebff"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The one headline figure of a card, such as net cashflow or the spending total."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The big value on each stat tile."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Dashboard section headings, the one level above cards."
+      },
+      "brand": {
+        "displayName": "Brand",
+        "purpose": "The Finance Planner wordmark in the top bar."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card headings (h2)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All running text, table cells, controls and buttons."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Tile labels, small form labels and secondary controls."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Notes under values, table headers, hints and the footer."
+      },
+      "overline": {
+        "displayName": "Overline",
+        "purpose": "Uppercase group headings in menus and modal lists."
+      }
+    },
+    "shadows": [
+      {
+        "name": "rest",
+        "value": "0 1px 2px rgb(0 0 0 / 0.03)",
+        "purpose": "Cards and tiles."
+      },
+      {
+        "name": "control-chip",
+        "value": "0 1px 4px rgb(0 0 0 / 0.12)",
+        "purpose": "Round controls on a card in Customize."
+      },
+      {
+        "name": "tray-lift",
+        "value": "0 6px 18px rgb(0 0 0 / 0.08)",
+        "purpose": "A card preview in the Customize tray, on hover."
+      },
+      {
+        "name": "tooltip",
+        "value": "0 8px 24px rgb(0 0 0 / 0.12)",
+        "purpose": "The cashflow column tooltip."
+      },
+      {
+        "name": "menu",
+        "value": "0 8px 28px rgb(0 0 0 / 0.14), 0 2px 6px rgb(0 0 0 / 0.08)",
+        "purpose": "Dropdown menus."
+      },
+      {
+        "name": "drag",
+        "value": "0 6px 20px rgb(0 0 0 / 0.2)",
+        "purpose": "The label following the pointer while dragging a card."
+      },
+      {
+        "name": "bar",
+        "value": "0 10px 30px rgb(0 0 0 / 0.22)",
+        "purpose": "The floating bulk selection bar."
+      },
+      {
+        "name": "modal",
+        "value": "0 20px 60px rgb(0 0 0 / 0.2)",
+        "purpose": "Dialogs and bottom sheets."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Default curve for entrances, press feedback and slides."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+        "purpose": "Movement between two on-screen positions."
+      },
+      {
+        "name": "ease-drawer",
+        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "purpose": "Bottom sheets sliding up on phones."
+      },
+      {
+        "name": "press",
+        "value": "160ms",
+        "purpose": "Button press scale to 0.97."
+      },
+      {
+        "name": "menu",
+        "value": "150ms",
+        "purpose": "Dropdown menu growing from its button."
+      },
+      {
+        "name": "panel",
+        "value": "180-220ms",
+        "purpose": "Panels, notes, the bulk bar, modals and card slides."
+      },
+      {
+        "name": "sheet",
+        "value": "320ms",
+        "purpose": "Phone bottom sheet."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "760px"
+      },
+      {
+        "name": "narrow",
+        "value": "420px"
+      },
+      {
+        "name": "small",
+        "value": "520px"
+      },
+      {
+        "name": "tablet",
+        "value": "860px"
+      },
+      {
+        "name": "grid-2",
+        "value": "900px"
+      },
+      {
+        "name": "medium",
+        "value": "1000px"
+      },
+      {
+        "name": "wide",
+        "value": "1250px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "The default quiet button: paper, hairline border, 20px radius.",
+      "html": "<button class=\"ds-btn\">View holdings</button>",
+      "css": ":host{--ds-ink:#111113;--ds-ink-2:#6e6e76;--ds-paper:#fff;--ds-desk:#f5f5f6;--ds-line:#e7e7ea;--ds-wash:#f0f0f2;--ds-ease:cubic-bezier(0.23,1,0.32,1);font:14px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums;color:var(--ds-ink)}.ds-btn{background:var(--ds-paper);color:var(--ds-ink);border:1px solid var(--ds-line);border-radius:20px;padding:6px 12px;font:inherit;cursor:pointer;transition:scale 160ms var(--ds-ease)}.ds-btn:hover:not(:disabled){border-color:var(--ds-ink-2)}.ds-btn:active:not(:disabled){scale:.97}.ds-btn:focus-visible{outline:2px solid var(--ds-ink);outline-offset:1px}.ds-btn:disabled{opacity:.5;cursor:default}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ledger Ink fill for the one main action in an area (Save, Done).",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Save</button>",
+      "css": ":host{--ds-ink:#111113;--ds-ink-2:#6e6e76;--ds-paper:#fff;--ds-desk:#f5f5f6;--ds-line:#e7e7ea;--ds-wash:#f0f0f2;--ds-ease:cubic-bezier(0.23,1,0.32,1);font:14px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums;color:var(--ds-ink)}.ds-btn{background:var(--ds-paper);color:var(--ds-ink);border:1px solid var(--ds-line);border-radius:20px;padding:6px 12px;font:inherit;cursor:pointer;transition:scale 160ms var(--ds-ease)}.ds-btn:hover:not(:disabled){border-color:var(--ds-ink-2)}.ds-btn:active:not(:disabled){scale:.97}.ds-btn:focus-visible{outline:2px solid var(--ds-ink);outline-offset:1px}.ds-btn:disabled{opacity:.5;cursor:default}.ds-btn-primary{background:var(--ds-ink);border-color:var(--ds-ink);color:var(--ds-paper);font-weight:600}.ds-btn-primary:hover:not(:disabled){opacity:.85;border-color:var(--ds-ink)}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Rounded text or money field with an ink focus outline.",
+      "html": "<input class=\"ds-input\" value=\"1,250.00\" aria-label=\"Budget\">",
+      "css": ":host{--ds-ink:#111113;--ds-ink-2:#6e6e76;--ds-paper:#fff;--ds-desk:#f5f5f6;--ds-line:#e7e7ea;--ds-wash:#f0f0f2;--ds-ease:cubic-bezier(0.23,1,0.32,1);font:14px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums;color:var(--ds-ink)}.ds-input{background:var(--ds-paper);color:var(--ds-ink);border:1px solid var(--ds-line);border-radius:20px;padding:5px 8px;font:inherit;width:120px;text-align:right}.ds-input:focus{outline:2px solid var(--ds-ink);outline-offset:1px}"
+    },
+    {
+      "name": "Tabs",
+      "kind": "nav",
+      "refersTo": "tabs",
+      "description": "Pill tab track with an ink active tab; a bottom bar on phones.",
+      "html": "<nav class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab ds-on\" role=\"tab\" aria-selected=\"true\">Dashboard</button><button class=\"ds-tab\" role=\"tab\">Budget</button><button class=\"ds-tab\" role=\"tab\">Investments</button></nav>",
+      "css": ":host{--ds-ink:#111113;--ds-ink-2:#6e6e76;--ds-paper:#fff;--ds-desk:#f5f5f6;--ds-line:#e7e7ea;--ds-wash:#f0f0f2;--ds-ease:cubic-bezier(0.23,1,0.32,1);font:14px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums;color:var(--ds-ink)}.ds-tabs{display:inline-flex;gap:2px;padding:4px;background:var(--ds-wash);border-radius:999px}.ds-tab{border:0;background:none;color:var(--ds-ink-2);border-radius:999px;padding:6px 16px;font:inherit;font-weight:500;cursor:pointer;transition:background .15s,color .15s}.ds-tab:hover:not(.ds-on){color:var(--ds-ink)}.ds-tab.ds-on{background:var(--ds-ink);color:var(--ds-paper);font-weight:600}.ds-tab:focus-visible{outline:2px solid var(--ds-ink);outline-offset:1px}"
+    },
+    {
+      "name": "Stat Tile",
+      "kind": "card",
+      "refersTo": "tile",
+      "description": "Icon tile and label, a Headline figure, and a Caption note.",
+      "html": "<div class=\"ds-tile\"><span class=\"ds-label\"><span class=\"ds-icon\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path d=\"M4 4l8 8M12 6v6H6\"/></svg></span>Income</span><span class=\"ds-value\">$4,235.00</span><span class=\"ds-note\">Projected $4,550.00</span></div>",
+      "css": ":host{--ds-ink:#111113;--ds-ink-2:#6e6e76;--ds-paper:#fff;--ds-desk:#f5f5f6;--ds-line:#e7e7ea;--ds-wash:#f0f0f2;--ds-ease:cubic-bezier(0.23,1,0.32,1);font:14px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums;color:var(--ds-ink)}.ds-tile{display:flex;flex-direction:column;gap:2px;width:260px;background:var(--ds-paper);border:1px solid var(--ds-line);border-radius:20px;padding:18px 20px;box-shadow:0 1px 2px rgb(0 0 0/.03)}.ds-label{display:flex;align-items:center;gap:10px;margin-bottom:6px;color:var(--ds-ink-2);font-size:13px;font-weight:500}.ds-icon{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--ds-wash);color:var(--ds-ink)}.ds-value{font-size:26px;font-weight:650}.ds-note{color:var(--ds-ink-2);font-size:12px}"
+    },
+    {
+      "name": "Dropdown Menu",
+      "kind": "custom",
+      "refersTo": "select-menu",
+      "description": "Paper menu with the Menu shadow; highlighted and chosen options on Wash.",
+      "html": "<div class=\"ds-menu\" role=\"listbox\"><div class=\"ds-group\">Expense</div><div class=\"ds-opt\" role=\"option\">Food</div><div class=\"ds-opt ds-active\" role=\"option\">Transport</div><div class=\"ds-opt ds-sel\" role=\"option\" aria-selected=\"true\">Shopping</div></div>",
+      "css": ":host{--ds-ink:#111113;--ds-ink-2:#6e6e76;--ds-paper:#fff;--ds-desk:#f5f5f6;--ds-line:#e7e7ea;--ds-wash:#f0f0f2;--ds-ease:cubic-bezier(0.23,1,0.32,1);font:14px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums;color:var(--ds-ink)}.ds-menu{width:200px;padding:6px;background:var(--ds-paper);border:1px solid var(--ds-line);border-radius:20px;box-shadow:0 8px 28px rgb(0 0 0/.14),0 2px 6px rgb(0 0 0/.08)}.ds-group{padding:8px 12px 4px;font-size:11px;font-weight:600;color:var(--ds-ink-2);text-transform:uppercase;letter-spacing:.04em}.ds-opt{padding:7px 12px;border-radius:14px;cursor:pointer}.ds-opt:hover,.ds-opt.ds-active{background:var(--ds-desk)}.ds-opt.ds-sel{background:var(--ds-wash);font-weight:600}"
+    },
+    {
+      "name": "Saved Note",
+      "kind": "custom",
+      "refersTo": "saved-note",
+      "description": "Gain Wash confirmation panel; the warning variant uses Loss Wash.",
+      "html": "<p class=\"ds-note-ok\">✓ Saved 42 transactions as “December statements”. <button class=\"ds-link\">View in Transactions</button></p><p class=\"ds-note-ok ds-warn\">⚠ Couldn’t update: ES3.SI</p>",
+      "css": ":host{--ds-ink:#111113;--ds-ink-2:#6e6e76;--ds-paper:#fff;--ds-desk:#f5f5f6;--ds-line:#e7e7ea;--ds-wash:#f0f0f2;--ds-ease:cubic-bezier(0.23,1,0.32,1);font:14px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums;color:var(--ds-ink)}.ds-note-ok{margin:0 0 10px;padding:10px 14px;border-radius:14px;background:#dcf3e6;font-size:13px}.ds-warn{background:#fde3df}.ds-link{background:none;border:0;padding:0;font:inherit;color:var(--ds-ink);text-decoration:underline;cursor:pointer}.ds-link:focus-visible{outline:2px solid var(--ds-ink);outline-offset:1px}"
+    },
+    {
+      "name": "Buy / Sell Pill",
+      "kind": "chip",
+      "refersTo": "side-pill-buy",
+      "description": "Signal pills for plan rows: Gain on Gain Wash, Loss on Loss Wash.",
+      "html": "<button class=\"ds-pill ds-buy\">Buy</button> <button class=\"ds-pill ds-sell\">Sell</button>",
+      "css": ":host{--ds-ink:#111113;--ds-ink-2:#6e6e76;--ds-paper:#fff;--ds-desk:#f5f5f6;--ds-line:#e7e7ea;--ds-wash:#f0f0f2;--ds-ease:cubic-bezier(0.23,1,0.32,1);font:14px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums;color:var(--ds-ink)}.ds-pill{padding:2px 12px;font:inherit;font-size:12px;font-weight:600;border:0;border-radius:999px;cursor:pointer;transition:scale 160ms var(--ds-ease)}.ds-pill:hover{filter:brightness(.96)}.ds-pill:active{scale:.97}.ds-pill:focus-visible{outline:2px solid var(--ds-ink);outline-offset:1px}.ds-buy{background:#dcf3e6;color:#0f7a35}.ds-sell{background:#fde3df;color:#c81e1e}"
+    },
+    {
+      "name": "Bulk Bar",
+      "kind": "custom",
+      "refersTo": "bulk-bar",
+      "description": "Floating Ledger Ink pill for acting on selected rows.",
+      "html": "<div class=\"ds-bulk\" role=\"toolbar\"><span class=\"ds-count\">3 selected</span><button class=\"ds-bb\">Count</button><button class=\"ds-bb ds-danger\">Delete</button><button class=\"ds-bb ds-bb-primary\">Done</button></div>",
+      "css": ":host{--ds-ink:#111113;--ds-ink-2:#6e6e76;--ds-paper:#fff;--ds-desk:#f5f5f6;--ds-line:#e7e7ea;--ds-wash:#f0f0f2;--ds-ease:cubic-bezier(0.23,1,0.32,1);font:14px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums;color:var(--ds-ink)}.ds-bulk{display:inline-flex;align-items:center;gap:6px;padding:8px 8px 8px 18px;border-radius:999px;background:#111113;color:#fff;box-shadow:0 10px 30px rgb(0 0 0/.22);white-space:nowrap}.ds-count{font-weight:600;font-size:13px;margin-right:8px}.ds-bb{background:transparent;color:#fff;border:1px solid rgb(255 255 255/.22);border-radius:20px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;transition:scale 160ms var(--ds-ease)}.ds-bb:hover{border-color:#fff;background:rgb(255 255 255/.08)}.ds-bb:active{scale:.97}.ds-bb:focus-visible{outline:2px solid #fff;outline-offset:1px}.ds-danger{color:#ffb4ab}.ds-bb-primary{background:#fff;color:#111113;border-color:#fff}"
+    },
+    {
+      "name": "Goal Row",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "A ledger row in the goal list: icon tile, name, percentage, pill progress and amounts.",
+      "html": "<button class=\"ds-goal\"><span class=\"ds-gicon\">◎</span><span class=\"ds-gname\">Emergency fund</span><span class=\"ds-gpct\">65%</span><span class=\"ds-track\"><span class=\"ds-fill\" style=\"width:65%\"></span></span><span class=\"ds-amt\"><b>$6,500</b> <span class=\"ds-m\">/ $10,000</span></span></button>",
+      "css": ":host{--ds-ink:#111113;--ds-ink-2:#6e6e76;--ds-paper:#fff;--ds-desk:#f5f5f6;--ds-line:#e7e7ea;--ds-wash:#f0f0f2;--ds-ease:cubic-bezier(0.23,1,0.32,1);font:14px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums;color:var(--ds-ink)}.ds-goal{width:560px;display:grid;grid-template-columns:32px 1.2fr 48px 2fr auto;align-items:center;gap:14px;padding:10px 14px;border:0;border-radius:16px;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}.ds-goal:hover{background:var(--ds-wash)}.ds-goal:focus-visible{outline:2px solid var(--ds-ink);outline-offset:1px}.ds-gicon{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--ds-wash)}.ds-gname{font-weight:600}.ds-gpct{font-size:13px;text-align:right;color:var(--ds-ink-2)}.ds-track{height:8px;border-radius:99px;background:var(--ds-line);overflow:hidden}.ds-fill{display:block;height:100%;border-radius:99px;background:#a9dfb9;transition:width 300ms var(--ds-ease)}.ds-amt{font-size:13px;white-space:nowrap}.ds-m{color:var(--ds-ink-2)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Ledger",
+    "overview": "Finance Planner is a ledger that speaks only when money moves. The interface is near-monochrome: near-black ink on white paper, laid on a pale grey desk, so that the figures themselves carry the page. Colour is spent sparingly and always means something. Strong green and red belong to gains and losses, soft pastel fills belong to categories and progress, and everything else stays ink, grey and white.\n\nThe calm is deliberate. Monthly imports and planning sessions are long, careful work at a desk, and phone check-ins are seconds long; both are served by a page with nothing competing with the numbers. Rounded cards, generous padding and a single system font keep it personal rather than institutional. Motion is brief and functional, never decorative.\n\nThis is not fintech flash: no neon gradients, glowing charts or crypto-dashboard drama. It is not a corporate bank portal: no navy-and-grey chrome, dense toolbars or enterprise forms. And it is not a generic SaaS admin template: no sidebar of stock icons and identical KPI cards for their own sake.",
+    "keyCharacteristics": [
+      "Near-monochrome ink, paper and desk, with colour reserved for meaning.",
+      "Numbers first: tabular figures everywhere, big values in strong weights.",
+      "Soft, consistently rounded forms (20px cards and controls, full pills for navigation).",
+      "Flat at rest; shadows only for layers that float above the page.",
+      "One system font, set at small, precise sizes.",
+      "Full light and dark themes, following the device."
+    ],
+    "rules": [
+      {
+        "name": "The Strong Numbers Rule",
+        "body": "Pastels fill shapes; figures are never set in a pastel. A number that is a gain or loss uses Gain Ink or Loss Ink, everything else is Ledger Ink or Muted Ink.",
+        "section": "colors"
+      },
+      {
+        "name": "The Colour Means Money Rule",
+        "body": "Green and red appear only where money is gained, lost, over or under. Decoration, branding and interactive emphasis use ink, never a signal colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fixed Category Rule",
+        "body": "A category keeps the same pastel everywhere it appears (donut, legend, summary bar), assigned by its slot, never re-sorted by size.",
+        "section": "colors"
+      },
+      {
+        "name": "The Weight Not Size Rule",
+        "body": "Hierarchy comes from weight (500, 600, 650, 700) at close sizes, not from large jumps. Only figures get big.",
+        "section": "typography"
+      },
+      {
+        "name": "The Float Earns Shadow Rule",
+        "body": "A shadow stronger than Rest means the element floats above the page and will go away (a menu, tooltip, modal, bar or drag). Anything that lives in the page stays flat.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep the palette monochrome (Ledger Ink #111113, Paper #ffffff, Desk #f5f5f6) and spend colour only on money and categories.",
+      "**Do** set every gain or loss figure in Gain Ink (#0f7a35) or Loss Ink (#c81e1e), and keep tabular figures on.",
+      "**Do** use the 20px radius for cards, buttons, inputs and menus, and full pills (999px) for navigation and status.",
+      "**Do** keep cards flat with the Rest shadow (`0 1px 2px rgb(0 0 0 / 0.03)`) and reserve stronger shadows for floating layers.",
+      "**Do** give every new colour a dark-mode value, following the device's colour scheme.",
+      "**Do** build hierarchy with weight (500 to 700) at close sizes; only figures go large.",
+      "**Do** group dashboard cards into headed sections.",
+      "**Do** keep motion brief and functional, using --ease-out (cubic-bezier(0.23, 1, 0.32, 1)), and soften it for reduced motion."
+    ],
+    "donts": [
+      "**Don't** use fintech flash: neon gradients, glowing charts or crypto-dashboard drama.",
+      "**Don't** drift toward a corporate bank portal: navy-and-grey chrome, dense toolbars or enterprise forms.",
+      "**Don't** fall back on a generic SaaS admin template: icon sidebars, stock illustrations or identical KPI cards for their own sake.",
+      "**Don't** set a figure in a pastel, or use green or red for anything that isn't money.",
+      "**Don't** add a second typeface or web fonts; the system font is part of the quiet.",
+      "**Don't** lift cards with ambient shadows or add a shadow to anything that lives in the page.",
+      "**Don't** lay a page out as a flat grid of same-size cards; every card should belong to a section with a heading.",
+      "**Don't** nest boxes inside cards; separate rows inside a card with hairlines, and tint only the row that is open or selected.",
+      "**Don't** animate figures, charts or tab changes for style; the numbers should simply be there."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "b7fc1c8d285027522273570b6dd152602c4c58a3bbc103e6136aebf3ecb41fe9"
+  }
+}

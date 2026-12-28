@@ -25,7 +25,7 @@ export const normaliseBroker = (name) => {
 };
 
 // Yahoo quotes some London prices in pence ("GBp").
-const normalise = (amount, currency) =>
+export const normalise = (amount, currency) =>
   currency === 'GBp' ? [amount / 100, 'GBP'] : [amount, currency];
 
 // The Yahoo symbol for converting a currency into the base currency.

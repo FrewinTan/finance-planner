@@ -13,6 +13,7 @@
 //   POST /api/state/backups        → takes a backup now
 //   POST /api/state/restore { id } → puts that backup back
 //   GET  /api/quote?symbol=ES3.SI  → Yahoo Finance's answer for that symbol
+//   GET  /api/history?symbol=ES3.SI&range=1y → { currency, points: [[day, close]] }
 import { openDb } from './db.js';
 import { signIn, sessionCookie, clearedCookie, hasSession } from './auth.js';
 
@@ -71,6 +72,36 @@ async function quote(res, symbol) {
   return send(res, answer.status, await answer.json().catch(() => ({ error: 'Unexpected answer from Yahoo Finance' })));
 }
 
+// Closing prices over a range, one a day (one a week for five years), by the
+// exchange's own calendar day.
+const HISTORY = { '1mo': '1d', '3mo': '1d', '6mo': '1d', '1y': '1d', '5y': '1wk' };
+async function history(res, symbol, range) {
+  if (!/^[\w.^=-]{1,30}$/.test(symbol || '')) return send(res, 400, { error: 'Not a ticker symbol' });
+  if (!HISTORY[range]) return send(res, 400, { error: 'Unknown range' });
+  let answer;
+  try {
+    answer = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${range}&interval=${HISTORY[range]}`, {
+      headers: { 'User-Agent': 'Mozilla/5.0' },
+      signal: AbortSignal.timeout(8000),
+    });
+  } catch {
+    return send(res, 502, { error: "Couldn't reach Yahoo Finance" });
+  }
+  const body = await answer.json().catch(() => null);
+  const result = body?.chart?.result?.[0];
+  if (!answer.ok || !result) return send(res, answer.ok ? 404 : answer.status, { error: 'No price history found' });
+  const offset = result.meta?.gmtoffset || 0;
+  const closes = result.indicators?.quote?.[0]?.close || [];
+  const points = [];
+  (result.timestamp || []).forEach((t, i) => {
+    if (closes[i] == null) return;
+    const day = new Date((t + offset) * 1000).toISOString().slice(0, 10);
+    if (points.at(-1)?.[0] === day) points[points.length - 1][1] = closes[i];
+    else points.push([day, closes[i]]);
+  });
+  return send(res, 200, { currency: result.meta?.currency || null, points });
+}
+
 // db: where to save, as openDb takes it. hosted: on the internet, where the app
 // refuses to run without sign-in and a hosted database.
 export function createApi({ db: target, passwordHash, totpSecret, hosted = false }) {
@@ -113,6 +144,7 @@ export function createApi({ db: target, passwordHash, totpSecret, hosted = false
     if (!signedIn) throw fail(401, 'Sign in first');
 
     if (route === 'GET /api/quote') return quote(res, url.searchParams.get('symbol'));
+    if (route === 'GET /api/history') return history(res, url.searchParams.get('symbol'), url.searchParams.get('range'));
 
     const db = await open();
     switch (route) {

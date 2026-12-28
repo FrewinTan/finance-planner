@@ -32,6 +32,7 @@ export default function Select({ value, onChange, options, className = '', trigg
   const openMenu = () => {
     setEditing(editOnly);
     setActive(editOnly ? 0 : Math.max(0, selectedIndex));
+    setPos(null); // unplaced first, so the menu animates in from its button
     setOpen(true);
   };
   const choose = (i) => {
@@ -56,7 +57,7 @@ export default function Select({ value, onChange, options, className = '', trigg
     const below = window.innerHeight - b.bottom;
     const up = below < h + 12 && b.top > below;
     const maxHeight = Math.min(MAX_HEIGHT, (up ? b.top : below) - 14);
-    setPos({ left, minWidth: b.width, maxHeight, ...(up ? { bottom: window.innerHeight - b.top + 6 } : { top: b.bottom + 6 }) });
+    setPos({ up, left, minWidth: b.width, maxHeight, ...(up ? { bottom: window.innerHeight - b.top + 6 } : { top: b.bottom + 6 }) });
   };
   useLayoutEffect(() => {
     if (open) place();
@@ -166,7 +167,8 @@ export default function Select({ value, onChange, options, className = '', trigg
             className="select-menu"
             role="listbox"
             aria-multiselectable={editing || undefined}
-            style={pos ? { position: 'fixed', ...pos } : { position: 'fixed', top: 0, left: 0, visibility: 'hidden' }}
+            data-side={pos ? (pos.up ? 'up' : 'down') : undefined}
+            style={pos ? { position: 'fixed', ...pos, up: undefined } : { position: 'fixed', top: 0, left: 0, visibility: 'hidden' }}
           >
             {editing ? (
               edit.map((section) => (

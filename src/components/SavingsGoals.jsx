@@ -72,7 +72,7 @@ export default function SavingsGoals({ state, update, goTo }) {
     <section className="card goals">
       <div className="card-head">
         <div>
-          <h2>Savings goals</h2>
+          <h3>Savings goals</h3>
           {goals.length > 0 && (
             <p className="muted">
               {money(total)} saved of {money(target)} across {goals.length} {goals.length === 1 ? 'goal' : 'goals'}

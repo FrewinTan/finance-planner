@@ -1,36 +1,17 @@
 import { useState } from 'react';
-import { totalIncome, spendingByCategory, monthLabel, shiftMonth } from '../lib/store.js';
+import { monthLabel } from '../lib/store.js';
+import { PERIODS, cashflowData, cashflowPeriod } from '../lib/cashflow.js';
 import Select from './Select.jsx';
-
-const PERIODS = [
-  { value: '6', label: 'Last 6 months' },
-  { value: '12', label: 'Last 12 months' },
-  { value: 'year', label: 'This year' },
-];
+import { compact, niceStep } from '../lib/chart.js';
 
 const short = (m) => new Date(`${m}-01T00:00:00`).toLocaleDateString(undefined, { month: 'short' });
-const compact = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 });
 
-// A "nice" step (1, 2, 2.5 or 5 × 10ⁿ) giving about `count` ticks up to max.
-function niceStep(max, count = 2) {
-  const raw = max / count;
-  const pow = 10 ** Math.floor(Math.log10(raw));
-  return [1, 2, 2.5, 5, 10].map((f) => f * pow).find((s) => s >= raw);
-}
-
-export default function Cashflow({ state, fmt, month, setMonth }) {
-  const [period, setPeriod] = useState('6');
+// Net cashflow over a period, and a chart of each month's income and expenses.
+export default function Cashflow({ state, update, fmt, month, setMonth }) {
+  const period = cashflowPeriod(state);
+  const setPeriod = (p) => update((s) => ({ settings: { ...s.settings, cashflowPeriod: p } }));
   const [hover, setHover] = useState(null);
-
-  const months =
-    period === 'year'
-      ? Array.from({ length: 12 }, (_, i) => `${month.slice(0, 4)}-${String(i + 1).padStart(2, '0')}`)
-      : Array.from({ length: +period }, (_, i) => shiftMonth(month, i + 1 - +period));
-  const data = months.map((m) => ({
-    m,
-    income: Math.max(0, totalIncome(state, m)),
-    expense: Math.max(0, Object.values(spendingByCategory(state.transactions, m, state.customIncome)).reduce((a, b) => a + b, 0)),
-  }));
+  const data = cashflowData(state, month, period);
   const net = data.reduce((s, d) => s + d.income - d.expense, 0);
 
   // Income grows up from zero, expenses down; both share one scale.
@@ -49,7 +30,7 @@ export default function Cashflow({ state, fmt, month, setMonth }) {
   return (
     <section className="card cashflow">
       <div className="cf-head">
-        <h2>Cashflow</h2>
+        <h3>Cashflow</h3>
         <Select value={period} onChange={setPeriod} options={PERIODS} aria-label="Cashflow period" />
       </div>
       <div className="cf-sub">

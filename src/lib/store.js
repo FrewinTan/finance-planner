@@ -366,20 +366,30 @@ export function planningIncome(state, month) {
 export const monthSpending = (transactions, month, customIncome) =>
   Object.values(spendingByCategory(transactions, month, customIncome)).reduce((a, b) => a + b, 0);
 
-// Counted income found in statements (e.g. tuition fees), per income category.
-export function statementIncome(transactions, month, customIncome) {
-  const out = {};
+// Counted income found in statements, one entry per transaction:
+// [{ date, category, amount }] (a refund of income has a negative amount).
+export function incomeEntries(transactions, customIncome) {
+  const out = [];
   const { isPayback, excess } = paybackInfo(transactions);
   for (const t of transactions) {
-    if (t.ignored || (month && !t.date.startsWith(month))) continue;
+    if (t.ignored) continue;
     if (isPayback(t)) {
       // Only what a payback had left over after its bills is income.
-      const c = excessCategory(t, customIncome);
-      if (excess[t.id]) out[c] = (out[c] || 0) + excess[t.id];
+      if (excess[t.id]) out.push({ date: t.date, category: excessCategory(t, customIncome), amount: excess[t.id] });
       continue;
     }
     if (!isIncome(t.category, customIncome)) continue;
-    out[t.category] = (out[t.category] || 0) + (t.type === 'credit' ? t.amount : -t.amount);
+    out.push({ date: t.date, category: t.category, amount: t.type === 'credit' ? t.amount : -t.amount });
+  }
+  return out;
+}
+
+// Counted income found in statements (e.g. tuition fees), per income category.
+export function statementIncome(transactions, month, customIncome) {
+  const out = {};
+  for (const e of incomeEntries(transactions, customIncome)) {
+    if (month && !e.date.startsWith(month)) continue;
+    out[e.category] = (out[e.category] || 0) + e.amount;
   }
   return out;
 }

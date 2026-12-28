@@ -6,6 +6,12 @@ import Donut from './Donut.jsx';
 import InvestmentPlan from './InvestmentPlan.jsx';
 import BrokerSelect from './BrokerSelect.jsx';
 import HoldingsTable from './HoldingsTable.jsx';
+import PortfolioValue from './PortfolioValue.jsx';
+import RiskScore from './RiskScore.jsx';
+import AllocationPerformance from './AllocationPerformance.jsx';
+import Accounts from './Accounts.jsx';
+import IncomeTrend from './IncomeTrend.jsx';
+import DashboardGrid from './DashboardGrid.jsx';
 import { ChartIcon, CoinsIcon, TrendIcon, WalletIcon, ClockIcon, RefreshIcon, PlusIcon } from './Icons.jsx';
 
 const formatters = new Map();
@@ -32,7 +38,7 @@ const today = () => new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD, local
 
 // Your investments: you enter what you hold and what you paid; current prices
 // come from Yahoo Finance (only the ticker symbols are sent).
-export default function Investments({ state, update, fmt }) {
+export default function Investments({ state, update, fmt, month, goTo }) {
   const holdings = state.holdings || [];
   const plan = state.plan || [];
   const sales = state.sales || [];
@@ -127,140 +133,249 @@ export default function Investments({ state, update, fmt }) {
   const gains = [...priced].sort((a, b) => (b.s.gainPct ?? 0) - (a.s.gainPct ?? 0));
   const maxPct = Math.max(0.0001, ...gains.map((r) => Math.abs(r.s.gainPct ?? 0)));
 
-  return (
-    <div className="stack">
-      <section className="tiles invest-tiles">
+  // Every card on this tab: like the dashboard, you can hide, re-add, resize
+  // and reorder them (saved in settings.investmentsLayout).
+  const widgets = [
+    {
+      id: 'lifetime-value',
+      section: 'overview',
+      title: 'Lifetime portfolio value',
+      size: 'tile',
+      render: () => (
         <Tile label="Lifetime portfolio value" icon={<WalletIcon />} value={fmt(life.value)} note={life.received ? `What you hold + ${fmt(life.received)} from sales` : 'What you hold + what you sell'} />
+      ),
+    },
+    {
+      id: 'value-tile',
+      section: 'overview',
+      title: 'Portfolio value',
+      size: 'tile',
+      hidden: true, // the Portfolio value chart shows the same figure
+      render: () => (
         <Tile label="Portfolio value" icon={<ChartIcon />} value={fmt(totals.value)} note={updated ? `Prices updated ${ago(updated)}` : 'Add a holding to start'} />
+      ),
+    },
+    {
+      id: 'invested',
+      section: 'overview',
+      title: 'Invested',
+      size: 'tile',
+      render: () => (
         <Tile label="Invested" icon={<CoinsIcon />} value={fmt(totals.cost)} note={`${totals.held} ${totals.held === 1 ? 'holding' : 'holdings'}`} />
+      ),
+    },
+    {
+      id: 'lifetime-gain',
+      section: 'overview',
+      title: 'Lifetime gain',
+      size: 'tile',
+      render: () => (
         <Tile
-          label="Lifetime gain"
-          icon={<TrendIcon />}
-          value={signed(life.gain, fmt)}
-          tone={tone(life.gain)}
-          note={sales.length ? `${signed(totals.gain, fmt)} unrealised, ${signed(life.realised, fmt)} realised` : totals.cost ? `${percent(life.gainPct)} on what you paid` : '—'}
-        />
+                  label="Lifetime gain"
+                  icon={<TrendIcon />}
+                  value={signed(life.gain, fmt)}
+                  tone={tone(life.gain)}
+                  note={sales.length ? `${signed(totals.gain, fmt)} unrealised, ${signed(life.realised, fmt)} realised` : totals.cost ? `${percent(life.gainPct)} on what you paid` : '—'}
+                />
+      ),
+    },
+    {
+      id: 'today',
+      section: 'overview',
+      title: 'Today',
+      size: 'tile',
+      render: () => (
         <Tile
-          label="Today"
-          icon={<ClockIcon />}
-          value={signed(totals.day, fmt)}
-          tone={tone(totals.day)}
-          note={totals.value ? `${percent(totals.dayPct)} since the last close` : '—'}
-        />
-      </section>
-
-      <section className="card">
-        <div className="card-head holdings-head">
-          <div>
-            <h2>Holdings</h2>
-            <p className="muted">Prices from Yahoo Finance, converted to {BASE} at today's rate.</p>
-          </div>
-          <div className="txn-actions">
-            <button className="with-icon" onClick={refresh} disabled={loading || !(holdings.length || plan.length)}>
-              <RefreshIcon className={loading ? 'spin' : ''} />
-              {loading ? 'Updating…' : 'Refresh prices'}
-            </button>
-            {!adding && (
-              <button className="primary with-icon" onClick={() => { setSelling(null); setAdding(true); }}>
-                <PlusIcon /> Add holding
+                  label="Today"
+                  icon={<ClockIcon />}
+                  value={signed(totals.day, fmt)}
+                  tone={tone(totals.day)}
+                  note={totals.value ? `${percent(totals.dayPct)} since the last close` : '—'}
+                />
+      ),
+    },
+    {
+      id: 'portfolio-value',
+      section: 'overview',
+      title: 'Portfolio value',
+      size: 'two-thirds',
+      render: () => <PortfolioValue state={state} update={update} fmt={fmt} />,
+    },
+    {
+      id: 'risk-score',
+      section: 'overview',
+      title: 'Risk score',
+      size: 'third',
+      render: () => <RiskScore state={state} />,
+    },
+    {
+      id: 'holdings',
+      section: 'holdings',
+      title: 'Holdings',
+      size: 'full',
+      render: () => (
+        <section className="card">
+          <div className="card-head holdings-head">
+            <div>
+              <h3>Holdings</h3>
+              <p className="muted">Prices from Yahoo Finance, converted to {BASE} at today's rate.</p>
+            </div>
+            <div className="txn-actions">
+              <button className="with-icon" onClick={refresh} disabled={loading || !(holdings.length || plan.length)}>
+                <RefreshIcon className={loading ? 'spin' : ''} />
+                {loading ? 'Updating…' : 'Refresh prices'}
               </button>
-            )}
+              {!adding && (
+                <button className="primary with-icon" onClick={() => { setSelling(null); setAdding(true); }}>
+                  <PlusIcon /> Add holding
+                </button>
+              )}
+            </div>
           </div>
-        </div>
 
-        {problems.length > 0 && <p className="saved-note warn">⚠ Couldn't update: {problems.join(' · ')}</p>}
+          {problems.length > 0 && <p className="saved-note warn">⚠ Couldn't update: {problems.join(' · ')}</p>}
 
-        {adding && (
-          <form className="goal-add holding-add" onSubmit={add} onKeyDown={(e) => e.key === 'Escape' && cancel()}>
-            <input
-              autoFocus
-              placeholder="Symbol, e.g. ES3.SI"
-              value={draft.symbol}
-              onChange={(e) => setDraft({ ...draft, symbol: e.target.value })}
-              aria-label="Ticker symbol"
-            />
-            <input type="number" min="0" step="any" placeholder="Quantity" value={draft.qty} onChange={(e) => setDraft({ ...draft, qty: e.target.value })} aria-label="Quantity" />
-            <input
-              type="number"
-              min="0"
-              step="any"
-              placeholder="Buy price per unit"
-              value={draft.buyPrice}
-              onChange={(e) => setDraft({ ...draft, buyPrice: e.target.value })}
-              aria-label="Buy price per unit"
-            />
-            <BrokerSelect value={draft.brokerage} onChange={(brokerage) => setDraft({ ...draft, brokerage })} placeholder="Brokerage (optional)" className="" aria-label="Brokerage" />
-            <button className="primary" type="submit" disabled={checking}>{checking ? 'Checking…' : 'Add'}</button>
-            <button type="button" onClick={cancel}>Cancel</button>
-            {addError ? (
-              <span className="bad goal-error">{addError}</span>
-            ) : (
-              <span className="muted goal-error">
-                Use Yahoo Finance symbols: ES3.SI (listed on SGX), AAPL, VOO, BTC-USD. Enter the buy price in the stock's own currency.
-              </span>
-            )}
-          </form>
-        )}
+          {adding && (
+            <form className="goal-add holding-add" onSubmit={add} onKeyDown={(e) => e.key === 'Escape' && cancel()}>
+              <input
+                autoFocus
+                placeholder="Symbol, e.g. ES3.SI"
+                value={draft.symbol}
+                onChange={(e) => setDraft({ ...draft, symbol: e.target.value })}
+                aria-label="Ticker symbol"
+              />
+              <input type="number" min="0" step="any" placeholder="Quantity" value={draft.qty} onChange={(e) => setDraft({ ...draft, qty: e.target.value })} aria-label="Quantity" />
+              <input
+                type="number"
+                min="0"
+                step="any"
+                placeholder="Buy price per unit"
+                value={draft.buyPrice}
+                onChange={(e) => setDraft({ ...draft, buyPrice: e.target.value })}
+                aria-label="Buy price per unit"
+              />
+              <BrokerSelect value={draft.brokerage} onChange={(brokerage) => setDraft({ ...draft, brokerage })} placeholder="Brokerage (optional)" className="" aria-label="Brokerage" />
+              <button className="primary" type="submit" disabled={checking}>{checking ? 'Checking…' : 'Add'}</button>
+              <button type="button" onClick={cancel}>Cancel</button>
+              {addError ? (
+                <span className="bad goal-error">{addError}</span>
+              ) : (
+                <span className="muted goal-error">
+                  Use Yahoo Finance symbols: ES3.SI (listed on SGX), AAPL, VOO, BTC-USD. Enter the buy price in the stock's own currency.
+                </span>
+              )}
+            </form>
+          )}
 
-        {sellingHolding && (
-          <form className="goal-add holding-add holding-sell" onSubmit={sell} onKeyDown={(e) => e.key === 'Escape' && setSelling(null)}>
-            <b className="sell-title">Sell {sellingHolding.symbol}</b>
-            <label>
-              Qty (of {sellingHolding.qty})
-              <input autoFocus type="number" min="0" step="any" value={selling.qty} onChange={setSell('qty')} />
-            </label>
-            <label>
-              Sell price ({sellingHolding.currency || BASE})
-              <input type="number" min="0" step="any" value={selling.price} onChange={setSell('price')} />
-            </label>
-            <label>
-              Date
-              <input type="date" max={today()} value={selling.date} onChange={setSell('date')} />
-            </label>
-            <button className="primary" type="submit">Record sale</button>
-            <button type="button" onClick={() => setSelling(null)}>Cancel</button>
-            {selling.error ? (
-              <span className="bad goal-error">{selling.error}</span>
-            ) : (
-              <span className="muted goal-error">What you made is kept as realised P&L. If you sell it all, the stock leaves your holdings.</span>
-            )}
-          </form>
-        )}
+          {sellingHolding && (
+            <form className="goal-add holding-add holding-sell" onSubmit={sell} onKeyDown={(e) => e.key === 'Escape' && setSelling(null)}>
+              <b className="sell-title">Sell {sellingHolding.symbol}</b>
+              <label>
+                Qty (of {sellingHolding.qty})
+                <input autoFocus type="number" min="0" step="any" value={selling.qty} onChange={setSell('qty')} />
+              </label>
+              <label>
+                Sell price ({sellingHolding.currency || BASE})
+                <input type="number" min="0" step="any" value={selling.price} onChange={setSell('price')} />
+              </label>
+              <label>
+                Date
+                <input type="date" max={today()} value={selling.date} onChange={setSell('date')} />
+              </label>
+              <button className="primary" type="submit">Record sale</button>
+              <button type="button" onClick={() => setSelling(null)}>Cancel</button>
+              {selling.error ? (
+                <span className="bad goal-error">{selling.error}</span>
+              ) : (
+                <span className="muted goal-error">What you made is kept as realised P&L. If you sell it all, the stock leaves your holdings.</span>
+              )}
+            </form>
+          )}
 
-        {rows.length === 0 && !adding && (
-          <p className="empty">{sales.length ? 'Nothing held right now.' : 'No holdings yet. Add one with its quantity and the price you paid.'}</p>
-        )}
-        <HoldingsTable rows={rows} sales={sales} quotes={quotes} onEdit={edit} onSell={startSell} onRemove={remove} onUndo={undo} format={{ fmt, inCurrency, signed, percent, tone }} />
-      </section>
-
-      <InvestmentPlan state={state} update={update} fmt={fmt} onBought={startAdd} loadQuotes={loadQuotes} />
-
-      {priced.length > 0 && (
-        <div className="grid-2">
-          <section className="card">
-            <h2>Allocation</h2>
+          {rows.length === 0 && !adding && (
+            <p className="empty">{sales.length ? 'Nothing held right now.' : 'No holdings yet. Add one with its quantity and the price you paid.'}</p>
+          )}
+          <HoldingsTable rows={rows} sales={sales} quotes={quotes} onEdit={edit} onSell={startSell} onRemove={remove} onUndo={undo} format={{ fmt, inCurrency, signed, percent, tone }} />
+        </section>
+      ),
+    },
+    {
+      id: 'plan',
+      section: 'holdings',
+      title: 'Investment plan',
+      size: 'full',
+      render: () => <InvestmentPlan state={state} update={update} fmt={fmt} onBought={startAdd} loadQuotes={loadQuotes} />,
+    },
+    {
+      id: 'allocation-donut',
+      section: 'breakdown',
+      title: 'Allocation',
+      size: 'half',
+      render: () => (
+        <section className="card">
+          <h3>Allocation</h3>
+          {priced.length ? (
             <Donut segments={priced.map(({ h, s, slot }) => ({ name: h.symbol, amount: s.valueBase, slot }))} fmt={fmt} label="Portfolio allocation" />
-          </section>
-          <section className="card">
-            <h2>Unrealised P&L by holding</h2>
-            <ul className="bars">
-              {gains.map(({ h, s }) => (
-                <li key={h.id}>
-                  <div className="bar-head">
-                    <span>{h.symbol}</span>
-                    <span className={tone(s.gainBase)}>
-                      {signed(s.gainBase, fmt)} · {percent(s.gainPct ?? 0)}
-                    </span>
-                  </div>
-                  <div className="track">
-                    <div className={`fill ${(s.gainPct ?? 0) < 0 ? 'over' : ''}`} style={{ width: `${(Math.abs(s.gainPct ?? 0) / maxPct) * 100}%` }} />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
-      )}
-    </div>
-  );
+          ) : (
+            <p className="empty">Add a holding to see how your money is split.</p>
+          )}
+        </section>
+      ),
+    },
+    {
+      id: 'pnl',
+      section: 'breakdown',
+      title: 'Unrealised P&L by holding',
+      size: 'half',
+      render: () => (
+        <section className="card">
+          <h3>Unrealised P&L by holding</h3>
+          {!priced.length && <p className="empty">Add a holding to see what it's made.</p>}
+          <ul className="bars">
+            {gains.map(({ h, s }) => (
+              <li key={h.id}>
+                <div className="bar-head">
+                  <span>{h.symbol}</span>
+                  <span className={tone(s.gainBase)}>
+                    {signed(s.gainBase, fmt)} · {percent(s.gainPct ?? 0)}
+                  </span>
+                </div>
+                <div className="track">
+                  <div className={`fill ${(s.gainPct ?? 0) < 0 ? 'over' : ''}`} style={{ width: `${(Math.abs(s.gainPct ?? 0) / maxPct) * 100}%` }} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ),
+    },
+    {
+      id: 'allocation',
+      section: 'breakdown',
+      title: 'Allocation performance',
+      size: 'half',
+      render: () => <AllocationPerformance state={state} update={update} fmt={fmt} />,
+    },
+    {
+      id: 'accounts',
+      section: 'breakdown',
+      title: 'Accounts',
+      size: 'half',
+      render: () => <Accounts state={state} update={update} fmt={fmt} goTo={goTo} />,
+    },
+    {
+      id: 'income-trend',
+      section: 'breakdown',
+      title: 'Income over time',
+      size: 'full',
+      render: () => <IncomeTrend state={state} update={update} fmt={fmt} month={month} />,
+    },
+  ];
+  const sections = [
+    { id: 'overview', title: 'Overview' },
+    { id: 'holdings', title: 'Holdings and plan' },
+    { id: 'breakdown', title: 'Breakdown' },
+  ];
+
+  return <DashboardGrid widgets={widgets} sections={sections} state={state} update={update} layoutKey="investmentsLayout" where="Investments tab" />;
 }

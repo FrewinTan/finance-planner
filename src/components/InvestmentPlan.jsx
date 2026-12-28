@@ -161,7 +161,7 @@ export default function InvestmentPlan({ state, update, fmt, onBought, loadQuote
     <section className="card">
       <div className="card-head plan-head">
         <div>
-          <h2>Investment plan</h2>
+          <h3>Investment plan</h3>
           <p className="muted">
             {plan.length
               ? `${plan.length} ${plan.length === 1 ? 'stock' : 'stocks'} · ${fmt(toFund)} still to buy · ${atTarget} at target now`
