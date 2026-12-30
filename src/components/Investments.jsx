@@ -107,6 +107,19 @@ export default function Investments({ state, update, fmt, month, goTo }) {
     setSelling({ id: h.id, qty: String(h.qty), price: String(quotes[h.symbol]?.price ?? ''), date: today(), error: '' });
     setTimeout(() => document.querySelector('.holding-sell')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 0);
   };
+  // Sold, from a sell in the plan: the sale form for that holding (the one at
+  // the plan's brokerage if there are several), filled in from the plan.
+  const startSellFromPlan = ({ symbol, qty, price, brokerage }) => {
+    const held = holdings.filter((h) => h.symbol === symbol && Number(h.qty) > 0);
+    const h = held.find((x) => brokerage && x.brokerage === brokerage) || held[0];
+    if (!h) return;
+    startSell(h);
+    setSelling((x) => ({
+      ...x,
+      qty: String(Math.min(Number(qty) || Number(h.qty), Number(h.qty))),
+      ...(price !== '' && price != null && { price: String(price) }),
+    }));
+  };
   const sellingHolding = selling && holdings.find((h) => h.id === selling.id);
   const setSell = (key) => (e) => setSelling({ ...selling, [key]: e.target.value, error: '' });
   const sell = (e) => {
@@ -304,7 +317,7 @@ export default function Investments({ state, update, fmt, month, goTo }) {
       section: 'holdings',
       title: 'Investment plan',
       size: 'full',
-      render: () => <InvestmentPlan state={state} update={update} fmt={fmt} onBought={startAdd} loadQuotes={loadQuotes} />,
+      render: () => <InvestmentPlan state={state} update={update} fmt={fmt} onBought={startAdd} onSold={startSellFromPlan} loadQuotes={loadQuotes} />,
     },
     {
       id: 'allocation-donut',

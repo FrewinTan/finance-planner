@@ -173,3 +173,40 @@ export const SlidersIcon = (p) => (
     <circle cx="10" cy="17" r="2" />
   </Svg>
 );
+
+export const ForkIcon = (p) => (
+  <Svg {...p}>
+    <path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10" />
+    <path d="M17 21V3c-2 1-3.5 3.5-3.5 7v3H17" />
+  </Svg>
+);
+
+export const BagIcon = (p) => (
+  <Svg {...p}>
+    <path d="M5 8h14l-1 13H6z" />
+    <path d="M9 10V7a3 3 0 0 1 6 0v3" />
+  </Svg>
+);
+
+export const DumbbellIcon = (p) => (
+  <Svg {...p}>
+    <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
+  </Svg>
+);
+
+export const TagIcon = (p) => (
+  <Svg {...p}>
+    <path d="M3 12V4h8l10 10-8 8z" />
+    <circle cx="7.5" cy="8.5" r="1.2" fill="currentColor" />
+  </Svg>
+);
+
+// One icon per category; your own categories get a tag.
+const CATEGORY_ICONS = {
+  Food: ForkIcon, Transport: CarIcon, Shopping: BagIcon, Travel: PlaneIcon, Gym: DumbbellIcon,
+  Salary: WalletIcon, Freelance: ChartIcon, Tuition: CapIcon, Allowance: GiftIcon, Dividends: CoinsIcon, Interest: TrendIcon,
+};
+export const CategoryIcon = ({ category, ...p }) => {
+  const Icon = CATEGORY_ICONS[category] || TagIcon;
+  return <Icon {...p} />;
+};

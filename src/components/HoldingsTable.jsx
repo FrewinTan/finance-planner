@@ -2,6 +2,7 @@ import { Fragment, useState } from 'react';
 import { BASE, salesTotals } from '../lib/portfolio.js';
 import BrokerSelect from './BrokerSelect.jsx';
 import RowToggle, { useFold } from './RowToggle.jsx';
+import SwipeRow from './SwipeRow.jsx';
 import SalesList from './SalesList.jsx';
 
 // What you hold, one row per stock. Sales of stocks you've sold out of are
@@ -51,7 +52,7 @@ export default function HoldingsTable({ rows, sales, quotes, onEdit, onSell, onR
                 );
                 return (
                   <Fragment key={h.id}>
-                    <tr className={`fold ${fold.isOpen(h.id) ? 'open' : ''}`}>
+                    <SwipeRow className={`fold ${fold.isOpen(h.id) ? 'open' : ''}`} onDelete={() => onRemove(h)} deleteLabel="Remove">
                       <td>
                         <RowToggle open={fold.isOpen(h.id)} onClick={() => fold.toggle(h.id)} label={h.symbol} />
                         <span className="desc-cell">
@@ -107,7 +108,7 @@ export default function HoldingsTable({ rows, sales, quotes, onEdit, onSell, onR
                           <button className="icon" onClick={() => onRemove(h)} aria-label={`Remove ${h.symbol}`} title="Remove, for mistakes">×<span className="phone-only">Remove</span></button>
                         </span>
                       </td>
-                    </tr>
+                    </SwipeRow>
                     {salesOpen && sold.length > 0 && (
                       <tr className={`sales-row ${fold.isOpen(h.id) ? 'open' : ''}`}>
                         <td colSpan={10}>{list(sold)}</td>

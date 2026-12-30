@@ -257,12 +257,6 @@ export default function Statements({
         ) : (
           <TransactionTable rows={rows} state={state} update={update} fmt={fmt} updateTransaction={updateTransaction} onReveal={clearFilters} />
         )}
-        <p className="muted hint">
-          Every cell can be edited, here and after saving. Changing a category also re-files other transactions from the same
-          merchant and is remembered for future uploads. Transfers between your own accounts and card repayments start out not
-          counted. When a friend pays you back, set the transfer's Type to Payback and pick the bills it covers. New
-          transactions count in your totals straight away, saved or not.
-        </p>
       </section>
     </div>
   );

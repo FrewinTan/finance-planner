@@ -61,7 +61,7 @@ export default function Budget({ state, update, fmt, month }) {
   return (
     <div className="stack">
       <section className="tiles">
-        <div className="tile">
+        <div className={`tile ${plan.source === 'projected' ? 'used' : ''}`}>
           <span className="label">
             <span className="tile-icon"><TrendIcon /></span>
             Projected income
@@ -76,7 +76,7 @@ export default function Budget({ state, update, fmt, month }) {
                 : `Used until ${monthLabel(month).split(' ')[0]} ends`}
           </span>
         </div>
-        <div className="tile">
+        <div className={`tile ${plan.source !== 'projected' ? 'used' : ''}`}>
           <span className="label">
             <span className="tile-icon"><IncomeIcon /></span>
             Actual income

@@ -3,6 +3,7 @@ import { useMenu } from '../lib/menus.js';
 import { TYPE_LABEL, categorySlot } from '../lib/categorize.js';
 import { paybackInfo, paybackLinks, yourShare } from '../lib/store.js';
 import Select from './Select.jsx';
+import SwipeRow from './SwipeRow.jsx';
 import PaybackPicker from './PaybackPicker.jsx';
 
 export const HEADERS = ['Date', 'Description', 'Type', 'Category', 'Account', 'Amount'];
@@ -325,12 +326,15 @@ export default function TransactionTable({ rows, state, update, fmt, updateTrans
             const linkedCats = [...new Set(linked.map((b) => b.category))];
             const paidBack = t.type === 'debit' ? pb.paid[t.id] || 0 : 0;
             return (
-            <tr
+            <SwipeRow
               key={t.id}
               data-row={t.id}
               className={`${t.ignored ? 'ignored' : ''} ${flash === t.id ? 'flash' : ''} ${selected.has(t.id) ? 'picked' : ''}`}
               onPointerDown={selecting ? (e) => dragSelect(e, t) : undefined}
               onClick={selecting ? (e) => tapSelect(e, t) : undefined}
+              fixed={selecting}
+              onDelete={() => remove(t.id)}
+              deleteLabel="Delete"
             >
               {selecting ? (
               <td className="count">
@@ -430,7 +434,7 @@ export default function TransactionTable({ rows, state, update, fmt, updateTrans
                   value={t.category}
                   onChange={(category) => updateTransaction(t.id, { category })}
                   aria-label="Category"
-                  className="cell"
+                  className={`cell cat-chip s${categorySlot(t.category, custom)}`}
                   options={categoryOptions(t.category)}
                   edit={categoryEdit}
                 />
@@ -475,7 +479,7 @@ export default function TransactionTable({ rows, state, update, fmt, updateTrans
                   }}
                 />
               </td>
-            </tr>
+            </SwipeRow>
             );
           })}
         </tbody>

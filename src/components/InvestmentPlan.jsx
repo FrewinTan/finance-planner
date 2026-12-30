@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { parsePlan, planStats, BASE } from '../lib/portfolio.js';
 import RowToggle, { useFold } from './RowToggle.jsx';
+import SwipeRow from './SwipeRow.jsx';
 import BrokerSelect from './BrokerSelect.jsx';
 
 const COLUMNS = 11;
@@ -107,7 +108,7 @@ function AddStockRow({ type, onAdd, label = '+ Add stock' }) {
 // Your plan: each stock you mean to buy or sell, where, at what price and how
 // many, grouped by type. Live prices show how close each is to its target, and
 // your holdings show how much of a buy you've done so far.
-export default function InvestmentPlan({ state, update, fmt, onBought, loadQuotes }) {
+export default function InvestmentPlan({ state, update, fmt, onBought, onSold, loadQuotes }) {
   const plan = state.plan || [];
   const quotes = state.quotes || {};
   const holdings = state.holdings || [];
@@ -221,7 +222,7 @@ export default function InvestmentPlan({ state, update, fmt, onBought, loadQuote
                   </td>
                 </tr>
                 {group.map(({ p, s }) => (
-                  <tr key={p.id} className={`fold ${fold.isOpen(p.id) ? 'open' : ''} ${!s.sell && s.left === 0 && p.qty ? 'done' : ''}`}>
+                  <SwipeRow key={p.id} className={`fold ${fold.isOpen(p.id) ? 'open' : ''} ${!s.sell && s.left === 0 && p.qty ? 'done' : ''}`} onDelete={() => remove(p)} deleteLabel="Remove">
                     <td>
                       <RowToggle open={fold.isOpen(p.id)} onClick={() => fold.toggle(p.id)} label={p.symbol} />
                       <span className="holding-name">
@@ -239,7 +240,7 @@ export default function InvestmentPlan({ state, update, fmt, onBought, loadQuote
                     </td>
                     <td data-label="Buy / Sell"><SideToggle side={p.side} onChange={(side) => edit(p.id, { side })} /></td>
                     <td data-label="Currency">{s.currency || <span className="muted">—</span>}</td>
-                    <td className="num" data-label="Buy price">
+                    <td className="num" data-label={s.sell ? 'Sell price' : 'Buy price'}>
                       <input className="cell-input num-input" type="number" min="0" step="any" value={p.target} placeholder="—" onChange={(e) => edit(p.id, { target: e.target.value })} aria-label={`Target price for ${p.symbol}`} />
                     </td>
                     <td className="num" data-label="Qty">
@@ -261,7 +262,7 @@ export default function InvestmentPlan({ state, update, fmt, onBought, loadQuote
                         </>
                       )}
                     </td>
-                    <td data-label="Bought">
+                    <td data-label={s.sell ? 'Held' : 'Bought'}>
                       {s.sell ? (
                         <span className="muted">{s.owned ? `Own ${+s.owned.toFixed(4)}` : 'None held'}</span>
                       ) : p.qty ? (
@@ -281,15 +282,26 @@ export default function InvestmentPlan({ state, update, fmt, onBought, loadQuote
                     </td>
                     <td className="action">
                       <span className="plan-actions">
-                        {!s.sell && s.left > 0 && (
-                          <button className="row-button" title="Add this buy to your holdings" onClick={() => onBought({ symbol: p.symbol, qty: s.left, buyPrice: s.price ?? p.target ?? '', brokerage: p.brokerage || '' })}>
-                            Bought
+                        {s.sell ? (
+                          <button
+                            className="row-button"
+                            disabled={!s.owned}
+                            title={s.owned ? 'Record this sale from your holdings' : "You don't hold any to sell"}
+                            onClick={() => onSold({ symbol: p.symbol, qty: p.qty, price: s.price ?? p.target ?? '', brokerage: p.brokerage || '' })}
+                          >
+                            Sold
                           </button>
+                        ) : (
+                          s.left > 0 && (
+                            <button className="row-button" title="Add this buy to your holdings" onClick={() => onBought({ symbol: p.symbol, qty: s.left, buyPrice: s.price ?? p.target ?? '', brokerage: p.brokerage || '' })}>
+                              Bought
+                            </button>
+                          )
                         )}
                         <button className="icon" onClick={() => remove(p)} aria-label={`Remove ${p.symbol} from plan`} title="Remove">×<span className="phone-only">Remove</span></button>
                       </span>
                     </td>
-                  </tr>
+                  </SwipeRow>
                 ))}
                 <AddStockRow type={type} onAdd={addStock} />
               </tbody>

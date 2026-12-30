@@ -1,0 +1,44 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "arimo",
+        "files": [
+          "docs/tile-dimensional-drawing.html"
+        ],
+        "createdAt": "2026-12-30T06:24:00.243Z",
+        "reason": "Same as above, lowercase match"
+      },
+      {
+        "rule": "all-caps-body",
+        "value": "*",
+        "files": [
+          "docs/tile-dimensional-drawing.html"
+        ],
+        "createdAt": "2026-12-30T06:25:38.804Z",
+        "reason": "Engineering drawing convention: notes and title block are lettered in caps by the dimensional-drawing standard; not app UI"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "docs/tile-dimensional-drawing.html"
+        ],
+        "createdAt": "2026-12-30T06:25:38.825Z",
+        "reason": "Drawing sheet lettering (9.5px labels, 7\u201310px callouts) is the dimensional-drawing standard inside a scaled SVG reference sheet; not interactive app UI"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/tile-dimensional-drawing.html"
+        ],
+        "createdAt": "2026-12-30T06:33:00.000Z",
+        "reason": "Title-block figure cells: the first figure has 14px cell padding and an 18px column gap before the next cell's divider; nothing sits flush against a visible edge"
+      }
+    ]
+  }
+}

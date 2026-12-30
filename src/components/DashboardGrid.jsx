@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { PlusIcon, SlidersIcon } from './Icons.jsx';
+import CardStack from './CardStack.jsx';
 
 // The widths a card can take, narrowest first: small cards and big ones.
 const WIDTHS = { tile: ['tile', 'third', 'half'], card: ['third', 'half', 'two-thirds', 'full'] };
@@ -18,7 +19,9 @@ const SLIDE = { duration: 200, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }; // --
 // into sections (each widget names its section), each a 12-column grid. Press
 // Customize to drag cards into a new order within their section, change their
 // width, hide them, or add hidden ones back from the tray (click + Add, or drag
-// a card in). The layout is saved in settings[layoutKey]: { order, hidden, sizes }.
+// a card in), or group cards into a carousel you swipe through. The layout is
+// saved in settings[layoutKey]: { order, hidden, sizes, stacks }. A stack is a
+// list of card ids; it shows where its first card sits and takes that card's width.
 // sections: [{ id, title }], in the order they appear. A widget with hidden: true
 // starts in the tray until you change the layout. where names the page in the tray's hints.
 export default function DashboardGrid({ widgets, sections, state, update, layoutKey = 'dashboard', where = 'dashboard' }) {
@@ -37,6 +40,14 @@ export default function DashboardGrid({ widgets, sections, state, update, layout
   const sizeOf = (w) => sizes[w.id] || w.size;
   // A card moves only among the cards of its own section.
   const groupOf = (id) => byId[id].section;
+  // Grouped cards. A hidden card leaves its group; a group of one is no group.
+  const stacks = (saved.stacks || [])
+    .map((st) => st.filter((id) => ids.includes(id) && !hidden.has(id)))
+    .filter((st) => st.length > 1);
+  const stackOf = (id) => stacks.find((st) => st.includes(id));
+  // What the grid shows: single cards, and each group at its first card.
+  const isTucked = (id) => { const st = stackOf(id); return st && st[0] !== id; };
+  const membersOf = (id) => stackOf(id) || [id];
 
   const [editing, setEditing] = useState(false);
   const [drag, setDrag] = useState(null); // { id, x, y }
@@ -98,7 +109,7 @@ export default function DashboardGrid({ widgets, sections, state, update, layout
     save({ order: rest, hidden: nextHidden });
   };
   const step = (id, dir) => {
-    const group = shown.filter((x) => groupOf(x) === groupOf(id));
+    const group = shown.filter((x) => groupOf(x) === groupOf(id) && !isTucked(x));
     const target = group[group.indexOf(id) + dir];
     if (target) place(id, target, dir > 0);
   };
@@ -106,6 +117,22 @@ export default function DashboardGrid({ widgets, sections, state, update, layout
     const options = widthsFor(w.size);
     const next = options[(options.indexOf(sizeOf(w)) + 1) % options.length];
     save({ sizes: { ...sizes, [w.id]: next } });
+  };
+  // Group a card (or its group) with the next card (or group) in its section.
+  const groupWithNext = (id) => {
+    const group = shown.filter((x) => groupOf(x) === groupOf(id) && !isTucked(x));
+    const next = group[group.indexOf(id) + 1];
+    if (!next) return;
+    const joined = [...membersOf(id), ...membersOf(next)];
+    save({ stacks: [...stacks.filter((st) => !st.includes(id) && !st.includes(next)), joined] });
+  };
+  // Back to single cards, side by side where the group was.
+  const ungroup = (id) => {
+    const members = membersOf(id);
+    const rest = order.filter((x) => !members.includes(x));
+    rest.splice(order.filter((x) => !members.includes(x) || x === id).indexOf(id), 0, ...members);
+    live.current = { order: rest, hidden };
+    save({ order: rest, stacks: stacks.filter((st) => !st.includes(id)) });
   };
   const reset = () => {
     noteBefore();
@@ -152,15 +179,16 @@ export default function DashboardGrid({ widgets, sections, state, update, layout
   const card = (id, group) => {
     const w = byId[id];
     const i = group.indexOf(id);
+    const stack = stackOf(id);
     return (
       <div
         key={id}
         data-id={id}
         data-group={groupOf(id)}
-        className={`widget w-${sizeOf(w)} ${drag?.id === id ? 'dragging' : ''}`}
+        className={`widget w-${sizeOf(w)} ${stack ? 'widget-stack' : ''} ${drag?.id === id ? 'dragging' : ''}`}
         onPointerDown={editing ? (e) => startDrag(e, id) : undefined}
       >
-        {w.render()}
+        {stack ? <CardStack ids={stack} byId={byId} label={stack.map((x) => byId[x].title).join(', ')} /> : w.render()}
         {editing && (
           <div className="widget-controls">
             <button onClick={() => step(id, -1)} disabled={i === 0} aria-label={`Move ${w.title} earlier`} title="Move earlier">←</button>
@@ -168,21 +196,28 @@ export default function DashboardGrid({ widgets, sections, state, update, layout
             <button onClick={() => resize(w)} aria-label={`Change width of ${w.title}`} title={`Width: ${WIDTH_LABEL[sizeOf(w)]} (click to change)`}>
               ⇔
             </button>
-            <button onClick={() => hide(id)} aria-label={`Hide ${w.title}`} title="Hide">×</button>
+            <button onClick={() => groupWithNext(id)} disabled={i === group.length - 1} aria-label={`Group ${w.title} with the next card`} title="Group with the next card, as a carousel">
+              ⧉
+            </button>
+            {stack ? (
+              <button onClick={() => ungroup(id)} aria-label={`Ungroup ${stack.map((x) => byId[x].title).join(', ')}`} title="Ungroup">⊟</button>
+            ) : (
+              <button onClick={() => hide(id)} aria-label={`Hide ${w.title}`} title="Hide">×</button>
+            )}
           </div>
         )}
       </div>
     );
   };
   const visibleSections = sections
-    .map((s) => ({ ...s, ids: shown.filter((id) => byId[id].section === s.id) }))
+    .map((s) => ({ ...s, ids: shown.filter((id) => byId[id].section === s.id && !isTucked(id)) }))
     .filter((s) => s.ids.length);
 
   return (
     <div className={`stack ${drag ? 'dash-dragging' : ''}`}>
       {editing && (
         <div className="dash-bar editing">
-          <span className="muted">{onPhone() ? '← → move' : 'Drag cards to rearrange'} · ⇔ width · × hide</span>
+          <span className="muted">{onPhone() ? '← → move' : 'Drag cards to rearrange'} · ⇔ width · ⧉ group · ⊟ ungroup · × hide</span>
           <span className="spacer" />
           <button onClick={reset}>Reset</button>
           <button className="primary" onClick={() => setEditing(false)}>Done</button>

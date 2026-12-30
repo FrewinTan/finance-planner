@@ -132,7 +132,8 @@ export default function App({ session }) {
           <span className="brand-mark"><WalletIcon size={22} /></span>
           Finance Planner
         </h1>
-        <nav className="tabs" role="tablist">
+        <nav className="tabs" role="tablist" style={{ '--i': Math.max(0, Object.keys(TAB_ICONS).indexOf(tab)) }}>
+          <span className="tab-glider" aria-hidden="true" />
           {Object.entries(TAB_ICONS).map(([t, Icon]) => (
             <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'active' : ''} onClick={() => setTab(t)}>
               <span className="tab-icon"><Icon /></span>
@@ -168,11 +169,6 @@ export default function App({ session }) {
         {tab === 'Budget' && <Budget {...shared} />}
         {tab === 'Investments' && <Investments {...shared} goTo={setTab} />}
       </main>
-      <footer>
-        Statement PDFs are read in this browser and never uploaded. Your data is saved{' '}
-        {session.storage === 'cloud' ? 'to your own cloud database' : 'on this computer (data/finance.sqlite)'}. Investment prices
-        come from Yahoo Finance: only the ticker symbols are sent.
-      </footer>
     </div>
     </MenuContext.Provider>
   );

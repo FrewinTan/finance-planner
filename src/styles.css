@@ -682,7 +682,7 @@ table.plan-table tr.done td:not(.action) { opacity: 0.6; }
 .dash-empty { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .dash-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; grid-auto-flow: row; align-items: stretch; }
 .widget { position: relative; min-width: 0; display: flex; flex-direction: column; }
-.widget > .tile, .widget > .card { flex: 1; }
+.widget > .tile, .widget > .card, .widget > .card-stack { flex: 1; }
 .w-tile { grid-column: span 3; }
 .w-third { grid-column: span 4; }
 .w-half { grid-column: span 6; }
@@ -827,7 +827,15 @@ table.txn.even-cols .select.cell .select-chevron { position: absolute; right: 10
 .sign-in .primary { padding: 10px 16px; }
 
 /* Shown on phones only */
-.tab-icon, .phone-only, .row-toggle, .plan-brief, td.budget-bar, .swipe-row .action button { display: none; }
+.tab-icon, .tab-glider, .phone-only, .row-toggle, .plan-brief, td.budget-bar, .budget-table .swipe-row .action button { display: none; }
+/* The Delete that a swipe shows: phones only (beats the wide grid's td rule). */
+table.txn tr > td.swipe-action { display: none; }
+table.biggest-table { display: none; }
+.sheet-grabber { display: none; }
+/* Category colours, for the chips phones show under a transaction. */
+.cat-chip.s1 { --c: var(--s1); } .cat-chip.s2 { --c: var(--s2); } .cat-chip.s3 { --c: var(--s3); } .cat-chip.s4 { --c: var(--s4); }
+.cat-chip.s5 { --c: var(--s5); } .cat-chip.s6 { --c: var(--s6); } .cat-chip.s7 { --c: var(--s7); } .cat-chip.s8 { --c: var(--s8); }
+.cat-chip.s9 { --c: var(--s9); } .cat-chip.s10 { --c: var(--s10); } .cat-chip.s11 { --c: var(--s11); }
 
 /* Touch screens have no hover, so what hover reveals is always shown. */
 @media (hover: none) {
@@ -839,7 +847,7 @@ table.txn.even-cols .select.cell .select-chevron { position: absolute; right: 10
 @media (max-width: 760px) {
   /* Under 16px, iPhones zoom the page when you tap into a field. */
   input, select, textarea, .plan-import textarea, .goal-form label input { font-size: 16px; }
-  .app { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+  .app { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
   .card { padding: 18px 16px; }
 
   /* The blur would pin the tab bar to the header instead of the screen. */
@@ -851,20 +859,32 @@ table.txn.even-cols .select.cell .select-chevron { position: absolute; right: 10
   .month-picker { padding: 0; }
   .month-picker span { min-width: 0; font-size: 13px; white-space: nowrap; }
   .month-picker button { width: 36px; height: 36px; }
+  /* Tab bar: a floating pill. A dark capsule slides to the chosen tab and the
+     icon under it turns light, so the move reads as one motion. */
   .topbar .tabs {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; justify-self: stretch; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0;
-    padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); border-radius: 0; border-top: 1px solid var(--line); background: var(--surface);
+    position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 25; justify-self: stretch;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; padding: 6px;
+    border-radius: 999px; border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: 0 10px 30px rgb(17 17 19 / 0.12), 0 2px 6px rgb(17 17 19 / 0.06);
   }
-  .tabs button { display: grid; justify-items: center; gap: 3px; padding: 6px 0; font-size: clamp(9px, 2.6vw, 11px); letter-spacing: -0.01em; }
+  .tabs button { position: relative; z-index: 1; display: grid; justify-items: center; gap: 3px; padding: 6px 0 5px; border-radius: 999px; font-size: clamp(9px, 2.6vw, 11px); letter-spacing: 0.01em; transition: color 200ms var(--ease-out); }
   .tabs button.active { background: none; color: var(--ink); }
-  .tab-icon { display: grid; place-items: center; width: 48px; height: 26px; border-radius: 99px; }
-  .tabs button.active .tab-icon { background: var(--ink); color: var(--surface); }
+  .tab-icon { display: grid; place-items: center; width: 48px; height: 28px; border-radius: 99px; transition: color 220ms var(--ease-out), scale 160ms var(--ease-out); }
+  .tabs button:active .tab-icon { scale: 0.9; }
+  .tabs button.active .tab-icon { color: var(--surface); }
+  .tabs button.active .tab-icon svg { animation: tab-pop 320ms var(--ease-out); }
+  .tab-glider {
+    display: block; position: absolute; top: 12px; left: 6px; width: calc((100% - 12px) / 5); height: 28px; pointer-events: none;
+    transform: translateX(calc(var(--i, 0) * 100%)); transition: transform 420ms var(--ease-drawer);
+  }
+  .tab-glider::before { content: ''; position: absolute; inset: 0; width: 48px; margin: 0 auto; border-radius: 99px; background: var(--ink); }
 
   /* Number cards: two to a row */
   .tiles { grid-template-columns: 1fr 1fr; gap: 12px; }
   .tiles > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   .dash-grid { gap: 12px; }
-  .dash-sections { gap: 32px; }
+  .dash-sections { gap: 16px; }
   .dash-section { gap: 12px; }
   .w-tile { grid-column: span 6; }
   .tile { padding: 14px; min-width: 0; }
@@ -921,6 +941,9 @@ table.txn.even-cols .select.cell .select-chevron { position: absolute; right: 10
   .dash-sections.editing .dash-grid { row-gap: 26px; }
   .widget-controls { right: 50%; transform: translateX(50%); }
   .widget-controls button { width: 34px; height: 34px; }
+  /* A small card's five buttons must fit across it. */
+  .w-tile > .widget-controls { gap: 2px; }
+  .w-tile > .widget-controls button { width: 30px; height: 30px; font-size: 13px; }
 
   /* Tables: rows as cards. Cells with a data-label show it as their heading. */
   table.txn, table.txn tbody, table.txn thead { display: block; }
@@ -970,7 +993,7 @@ table.txn.even-cols .select.cell .select-chevron { position: absolute; right: 10
   table.txn.selecting tbody tr.picked { background: var(--accent-soft); border-radius: 14px; }
   table.txn.selecting tbody tr.picked td { background: none; }
   table.txn.selecting td.count { touch-action: none; }
-  .bulk-bar { left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); transform: none; flex-wrap: wrap; padding: 12px; border-radius: 20px; }
+  .bulk-bar { left: 12px; right: 12px; bottom: calc(90px + env(safe-area-inset-bottom)); transform: none; flex-wrap: wrap; padding: 12px; border-radius: 20px; }
   .bulk-bar button, .bulk-bar .select { flex: 1 1 auto; min-width: 0; min-height: 38px; justify-content: center; }
   .bulk-count { flex: 1 1 100%; margin: 0 0 2px 4px; }
   .txn-wrap:has(table.selecting) { padding-bottom: 140px; }
@@ -1001,8 +1024,7 @@ table.txn.even-cols .select.cell .select-chevron { position: absolute; right: 10
   table.txn.budget-table tbody tr.swipe-row {
     --swipe-width: 88px; position: relative; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; margin-inline: -16px; padding: 14px 16px; overflow: clip; touch-action: pan-y;
   }
-  table.txn.budget-table tr.swipe-row > td { transform: translateX(var(--swipe, 0)); transition: transform 0.22s ease-out; background: none; }
-  table.txn.budget-table tr.swipe-row[data-swiping] > td { transition: none; }
+  table.txn.budget-table tr.swipe-row > td { transform: translateX(var(--swipe, 0)); background: none; }
   table.txn.budget-table tr.swipe-row > td:first-child { grid-column: 1; grid-row: 1; font-size: 16px; font-weight: 600; }
   table.txn.budget-table tr.swipe-row > td:nth-child(2) { grid-column: 2; grid-row: 1; width: 118px; }
   table.txn.budget-table tr.swipe-row > td.budget-bar { display: block; grid-column: 1 / -1; grid-row: 2; }
@@ -1034,7 +1056,7 @@ table.txn.even-cols .select.cell .select-chevron { position: absolute; right: 10
   /* The plan's currency sits on the top line; a holding's shows in its price. */
   table.txn.plan-table td[data-label='Currency'] { grid-column: 3; grid-row: 1; align-self: center; color: var(--ink-2); }
   table.txn.plan-table td[data-label='Currency']::before { content: none; }
-  table.txn.even-cols td:is([data-label='Buy price'], [data-label='Qty']) { order: 1; }
+  table.txn.even-cols td:is([data-label='Buy price'], [data-label='Sell price'], [data-label='Qty']) { order: 1; }
   table.txn.plan-table td[data-label^='Cost'] { order: 1; }
   table.txn.holdings-table tbody tr.sales-row { border-top: 0; padding: 0 0 14px; }
   .sales-toggle { text-align: left; }
@@ -1093,7 +1115,7 @@ table.txn.even-cols .select.cell .select-chevron { position: absolute; right: 10
   .row-toggle svg { transition: transform 0.15s; }
   .row-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
   table.txn.even-cols tr.fold > td[data-label='Currency'] { display: none; }
-  table.txn.even-cols tr.fold > td:is([data-label='Buy price'], [data-label='Qty']) { order: 1; }
+  table.txn.even-cols tr.fold > td:is([data-label='Buy price'], [data-label='Sell price'], [data-label='Qty']) { order: 1; }
   table.txn.holdings-table tr.fold > td:is([data-label='Price now'], [data-label='Realised P&L']) { order: 0; }
   table.txn.holdings-table tr.fold > td[data-label='Brokerage'] { order: 2; grid-column: 1 / -1; }
   table.txn.plan-table tr.fold > td:nth-child(3) { order: 0; grid-column: 1; grid-row: auto; justify-self: start; align-self: start; }
@@ -1317,4 +1339,217 @@ button.acct-amount:hover { background: var(--accent-soft); color: var(--ink); }
   }
   .goal-fill { transition: none; }
   .cf-table[open]::details-content { transition: opacity 220ms var(--ease-out), content-visibility 220ms allow-discrete; }
+}
+
+/* A tap has no momentum, so the icon settles without overshooting. */
+/* ---- Grouped cards: a carousel (CardStack.jsx) ----
+   A strip of cards, one showing at a time. Native scroll snapping gives the
+   swipe its momentum and edge bounce; dots below say where you are. */
+.card-stack { position: relative; display: flex; flex-direction: column; min-width: 0; height: 100%; }
+.stack-track {
+  flex: 1; display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 20px;
+}
+.stack-track::-webkit-scrollbar { display: none; }
+.stack-slide { flex: 0 0 100%; min-width: 0; display: flex; flex-direction: column; scroll-snap-align: start; scroll-snap-stop: always; }
+.stack-slide > * { flex: 1; }
+/* The dots sit inside the card, along its bottom edge, so a group lines up
+   with the cards beside it; each card keeps room for them below its content. */
+.stack-nav { position: absolute; left: 8px; right: 8px; bottom: 4px; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 24px; pointer-events: none; }
+.stack-nav > * { pointer-events: auto; }
+.stack-slide > .tile { padding-bottom: 34px; }
+.stack-slide > .card { padding-bottom: 38px; }
+.stack-dots { display: flex; align-items: center; }
+/* Each dot is a 24px target around a 6px mark. */
+.stack-dot { position: relative; width: 18px; height: 24px; padding: 0; border: 0; border-radius: 0; background: none; }
+.stack-dot::before { content: ''; position: absolute; top: 50%; left: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--ink); opacity: 0.22; transition: opacity 200ms var(--ease-out), scale 200ms var(--ease-out); }
+.stack-dot.on::before { opacity: 0.85; scale: 1.25; }
+.stack-dot:hover:not(.on)::before { opacity: 0.45; }
+.stack-arrow { width: 28px; height: 24px; padding: 0; border: 0; background: none; color: var(--ink-2); font-size: 18px; line-height: 1; }
+.stack-arrow:disabled { opacity: 0.25; }
+/* Touch screens swipe; arrows are for a mouse or trackpad. */
+@media (hover: none) { .stack-arrow { display: none; } }
+@media (prefers-reduced-motion: reduce) { .stack-dot::before { transition: none; } }
+
+@keyframes tab-pop { from { scale: 0.86; } }
+
+/* ---- Phones: room to breathe and a clear order of importance ----
+   Each card reads top to bottom as: what it is (small, muted), the figure that
+   matters (large, bold), then the detail (small, muted). Space separates groups
+   before lines do. Wider screens are untouched. */
+@media (max-width: 760px) {
+  .card { padding: 20px 16px; }
+  h2, h3 { font-size: 17px; letter-spacing: -0.015em; line-height: 1.25; }
+  .card-head, .txn-head { margin-bottom: 20px; }
+  .card-head p, .txn-head p, .budget-source { margin-top: 4px; font-size: 13px; line-height: 1.4; }
+  .toolbar { row-gap: 14px; margin-bottom: 16px; }
+
+  /* Number cards: label, figure, note. Every label row is the same height and
+     every figure one line, so figures line up across a row on their own,
+     whatever the note below, and in a carousel too. The figure scales with
+     the screen and never breaks across lines. */
+  .tile, .stack-slide > .tile { display: grid; grid-template-rows: auto auto 1fr; align-content: start; }
+  /* Figures are sized from the screen, not a container query: a contained
+     grid would trap the pop-ups inside it. Two cards share the page width
+     less its 16px sides. */
+  .tile { padding: 16px; gap: 0; }
+  /* One spacing everywhere: every label row is the same height (two lines of
+     text, about the icon's height) and sits at the bottom of it, so the
+     visible gap from label to figure (16px) matches the one from figure to
+     note, whichever card sits beside it. */
+  .tile .label { align-self: start; align-content: end; min-height: 34px; gap: 6px 8px; margin-bottom: 12px; font-size: 13px; line-height: 1.3; }
+  .tile .label:has(> .tile-icon) { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; align-content: end; }
+  .tile .label > :not(.tile-icon) { grid-column: 1 / -1; justify-self: start; }
+  .tile-icon { flex: none; width: 28px; height: 28px; border-radius: 9px; }
+  .tile .value { align-self: start; font-size: clamp(16px, calc(5.6vw - 1.8px), 24px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; overflow-wrap: normal; }
+  .tile .note { align-self: start; margin-top: 10px; font-size: 12px; line-height: 1.4; }
+  /* The income your budget uses: its figure turns green instead of carrying a
+     chip. The chip's words stay for screen readers. */
+  .tile.used .value { color: var(--num-good); }
+  .tile .in-use { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Cashflow: twelve months must fit beside the axis, so the columns and
+     their labels share narrower gaps and a slimmer axis. */
+  .cf-axis { width: 36px; }
+  .cf-axis span { right: 6px; font-size: 11px; }
+  .cf-plot, .cf-labels { gap: 2px; }
+  .cf-labels { margin-left: 36px; }
+  .cf-labels span { min-width: 0; font-size: 10px; letter-spacing: -0.01em; white-space: nowrap; }
+
+  /* Swipe to delete, for every table row that has one (see SwipeRow.jsx). The
+     rows run to the card's edges, so the red does too. */
+  table.txn tr.swipe-row { --swipe-width: 88px; position: relative; overflow: clip; touch-action: pan-y; }
+  /* Moved by a spring in SwipeRow.jsx, frame by frame, so no CSS transition. */
+  table.txn tr.swipe-row:is([data-shifted], [data-swiping]) > td { transform: translateX(var(--swipe, 0)); }
+  table.txn tr.swipe-row > td.swipe-action {
+    display: block !important; position: absolute !important; top: 0; bottom: 0; right: calc(-24px - var(--swipe-width)); left: auto;
+    width: calc(24px + var(--swipe-width)); margin: 0 !important; padding: 0 !important; opacity: 1 !important; translate: none !important;
+  }
+  table.txn tr.swipe-row > td.swipe-action button.icon {
+    display: flex; align-items: center; width: 100%; height: 100%; margin: 0; padding: 0 0 0 20px; border: 0; border-radius: 0;
+    background: #d92d20; color: #fff; font-size: 15px; font-weight: 600; opacity: 1 !important;
+  }
+
+  /* Transactions: description and amount; then date · account; then the type
+     and category chips. */
+  /* Rows reach the edges of the box they sit in: a card, or an upload inside one. */
+  .card { --row-bleed: 16px; }
+  .batch { --row-bleed: 12px; }
+  table.txn tr[data-row] { gap: 0 8px; margin-inline: calc(-1 * var(--row-bleed, 16px)); padding: 16px var(--row-bleed, 16px) 16px calc(44px + var(--row-bleed, 16px)); }
+  table.txn tr[data-row] td.count { left: calc(var(--row-bleed, 16px) - 4px); top: 10px; }
+  table.txn tr[data-row] td.desc { order: 0; flex: 1 1 0; min-width: 0; }
+  table.txn tr[data-row] .desc-cell input { padding: 2px 0; font-size: 16px; font-weight: 600; }
+  table.txn tr[data-row] td.num { order: 1; }
+  table.txn tr[data-row] .amount { padding-block: 2px; font-size: 16px; font-weight: 650; }
+  table.txn tr[data-row] td.action { order: 2; margin: -6px -10px -6px -4px; }
+  table.txn tr[data-row]::before { order: 3; height: 4px; }
+  table.txn tr[data-row] td:nth-child(2) { order: 4; display: flex; align-items: center; }
+  table.txn tr[data-row] td:nth-child(2)::after { content: '·'; margin-left: 8px; color: var(--ink-2); }
+  table.txn tr[data-row] td:nth-child(6) { order: 5; flex: 1 1 0; min-width: 0; }
+  table.txn tr[data-row] td:nth-child(2) .cell-text, table.txn tr[data-row] td:nth-child(6) .cell-input { padding: 2px 0; font-size: 13px; }
+  table.txn tr[data-row]::after { order: 6; height: 12px; }
+  table.txn tr[data-row] td:nth-child(4) { order: 7; }
+  table.txn tr[data-row] td:nth-child(5) { order: 8; min-width: 0; }
+  table.txn tr[data-row] td:nth-child(5) .cell-static { padding: 4px 0; font-size: 12px; }
+  table.txn tr[data-row] .select.pill { min-height: 28px; padding: 3px 10px; }
+  table.txn tr[data-row] .select.cell.cat-chip {
+    min-height: 28px; max-width: 100%; padding: 3px 10px; gap: 4px; border: 0; border-radius: 99px;
+    background: color-mix(in srgb, var(--c, var(--s4)) 38%, var(--surface)); color: var(--ink); font-size: 12px; font-weight: 500;
+  }
+  table.txn tr[data-row] .select.cell.cat-chip .select-chevron { display: none; }
+  table.txn tr[data-row] .select.cell.cat-chip .select-value { overflow: hidden; text-overflow: ellipsis; }
+  table.txn tr.ignored .cat-chip { opacity: 0.55; }
+  table.txn.selecting tbody tr.picked { border-radius: 0; }
+
+  /* Stocks (holdings and plan): name over its note on the left, the main
+     figure over its change on the right. */
+  table.txn.even-cols tbody tr.fold { row-gap: 4px; margin-inline: calc(-1 * var(--row-bleed, 16px)); padding: 16px var(--row-bleed, 16px); }
+  .row-toggle { height: 78px; padding: 0 var(--row-bleed, 16px); }
+  .fold .holding-name { gap: 4px; line-height: 1.3; }
+  .fold .holding-name > b { font-size: 16px; font-weight: 650; }
+  .fold .plan-brief, .fold .holding-name .muted { font-size: 13px; }
+  table.txn.holdings-table tr.fold > td[data-label^='Value'], table.txn.plan-table tr.fold > td[data-label='Price now'] { font-size: 16px; font-weight: 600; line-height: 1.3; }
+  table.txn.plan-table tr.fold > td[data-label='Price now'] .sub { margin-top: 4px; font-size: 13px; font-weight: 500; }
+  table.txn.holdings-table tr.fold > td[data-label='Unrealised P&L'] { font-size: 13px; line-height: 1.3; }
+  table.txn.even-cols tr.fold > td { margin-top: 18px; }
+  /* An open stock's details: each label sits over a 37px line, so text, the
+     Buy/Sell pill and the boxes all line up across a row. */
+  table.txn.plan-table tr.fold.open > td[data-label]:not([data-label='Price now'], [data-label='Currency'], [data-label='Note']),
+  table.txn.holdings-table tr.fold.open > td[data-label]:not([data-label^='Value'], [data-label='Unrealised P&L'], [data-label='Currency']) {
+    display: grid; grid-template-rows: auto minmax(37px, auto); align-items: center; row-gap: 4px;
+  }
+  table.txn.even-cols tr.fold.open > td[data-label]::before { margin-bottom: 0; }
+  table.txn.even-cols tr.fold .side-pill { justify-self: stretch; min-height: 37px; border-radius: 10px; font-size: 14px; }
+  table.txn.plan-table tbody tr.group-row { padding: 24px 0 6px; }
+
+  /* Budget and income: more room between categories, and between a row's
+     name, its bar and what's left. */
+  table.txn.budget-table tbody tr.swipe-row { gap: 12px; padding: 18px 16px; }
+  table.txn.budget-table tr.swipe-row > td:first-child { font-size: 16px; font-weight: 600; }
+  table.txn.budget-table tr.swipe-row > td.budget-bar { margin-top: 2px; }
+  table.txn.budget-table tr.swipe-row > td:is(:nth-child(3), :nth-child(4)) { line-height: 1.35; }
+  .budget-table input.money { min-height: 40px; padding: 8px 14px; border-radius: 99px; }
+  table.txn.budget-table tr.savings-row { gap: 6px 8px; margin-top: 8px; padding: 20px 0 4px; }
+  table.txn.budget-table tr.savings-row > td:first-child { font-size: 16px; font-weight: 650; }
+  table.txn.budget-table tr.savings-row .savings-amount { font-size: 17px; font-weight: 700; }
+  .add-row-link { padding: 14px 0; }
+  .card > .hint { margin-top: 16px; }
+
+  /* Biggest expenses: category (with its icon), name, date, amount. Fixed
+     columns, so a long name shortens instead of pushing the amount off. */
+  table.biggest-table { display: table; width: 100%; table-layout: auto; border-collapse: collapse; font-size: 14px; }
+  table.biggest-table td { padding: 12px 6px; vertical-align: middle; border-bottom: 1px solid var(--line); }
+  table.biggest-table tbody tr:first-child td { padding-top: 0; }
+  table.biggest-table tbody tr:last-child td { border-bottom: 0; padding-bottom: 0; }
+  table.biggest-table td:first-child { padding-left: 0; }
+  table.biggest-table td:last-child { padding-right: 0; text-align: right; }
+  table.biggest-table td.biggest-icon { width: 34px; }
+  .cat-icon { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: color-mix(in srgb, var(--c, var(--s4)) 40%, var(--surface)); color: var(--ink); }
+  table.biggest-table td.biggest-main { overflow: hidden; width: 100%; max-width: 0; }
+  .biggest-name, .biggest-date { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .biggest-name { font-weight: 600; }
+  .biggest-date { margin-top: 2px; font-size: 13px; color: var(--ink-2); }
+  table.biggest-table td.num { width: 1%; padding-left: 12px; font-weight: 600; white-space: nowrap; }
+}
+
+/* ---- Phones: Apple-style materials and touch ----
+   Chrome floats as frosted glass over the content scrolling beneath it;
+   presses answer on touch-down; the payback sheet drags down to dismiss. */
+@media (max-width: 760px) {
+  /* Our own press states replace the grey flash the browser adds on tap. */
+  * { -webkit-tap-highlight-color: transparent; }
+
+  /* Top bar: frosted glass. The blur sits on a layer behind the bar, not on
+     the bar itself, which would pin the fixed tab bar inside it. */
+  .topbar { background: transparent; border-bottom-color: color-mix(in srgb, var(--ink) 8%, transparent); }
+  .topbar::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: color-mix(in srgb, var(--surface) 78%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8);
+  }
+  /* The tab bar is the smaller surface, so a lighter shadow than a sheet's. */
+  .topbar .tabs { background: color-mix(in srgb, var(--surface) 72%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8); }
+
+  /* A stock row lights up the moment it's touched, before the tap completes. */
+  .row-toggle { transition: background-color 120ms var(--ease-out); }
+  .row-toggle:active { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+
+  /* Sheet: a grabber says it can be dragged; the top of the sheet is the handle. */
+  .sheet-drag { margin: -18px -16px 0; padding: 8px 16px 0; touch-action: none; cursor: grab; }
+  .sheet-grabber { display: block; width: 36px; height: 5px; margin: 0 auto 14px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+}
+
+/* Less transparency: solid bars, no blur. More contrast: solid with a clear edge. */
+@media (max-width: 760px) and (prefers-reduced-transparency: reduce) {
+  .topbar::before, .topbar .tabs { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (max-width: 760px) and (prefers-contrast: more) {
+  .topbar::before, .topbar .tabs { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .topbar, .topbar .tabs { border-color: var(--ink-2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-glider { transition: none; }
+  .tabs button.active .tab-icon svg { animation: none; }
+  .tabs button:active .tab-icon { scale: none; }
 }

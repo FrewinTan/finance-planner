@@ -23,7 +23,10 @@ import RiskScore from './RiskScore.jsx';
 import AllocationPerformance from './AllocationPerformance.jsx';
 import Accounts from './Accounts.jsx';
 import IncomeTrend from './IncomeTrend.jsx';
-import { SlidersIcon, IncomeIcon, ExpenseIcon, SavingsIcon, BudgetIcon } from './Icons.jsx';
+import { SlidersIcon, IncomeIcon, ExpenseIcon, SavingsIcon, BudgetIcon, CategoryIcon } from './Icons.jsx';
+import { categorySlot } from '../lib/categorize.js';
+
+const shortDate = (d) => new Date(`${d}T00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 
 export default function Dashboard({
   state,
@@ -319,7 +322,8 @@ export default function Dashboard({
           {biggest.length === 0 ? (
             <p className='empty'>None this month.</p>
           ) : (
-            <table>
+            <>
+            <table className='wide-only'>
               <tbody>
                 {biggest.map((t) => (
                   <tr key={t.id}>
@@ -331,6 +335,26 @@ export default function Dashboard({
                 ))}
               </tbody>
             </table>
+            {/* Phones: category first, with its icon, under a header row. */}
+            <table className='biggest-table'>
+              <tbody>
+                {biggest.map((t) => (
+                  <tr key={t.id}>
+                    <td className='biggest-icon'>
+                      <span className={`cat-icon cat-chip s${categorySlot(t.category, state.customCategories)}`} role='img' aria-label={t.category} title={t.category}>
+                        <CategoryIcon category={t.category} size={15} />
+                      </span>
+                    </td>
+                    <td className='biggest-main'>
+                      <span className='biggest-name'>{t.description}</span>
+                      <span className='biggest-date'>{shortDate(t.date)}</span>
+                    </td>
+                    <td className='num'>{fmt(t.share)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            </>
           )}
         </section>
       ),

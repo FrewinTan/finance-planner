@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { paybackInfo, paybackLinks } from '../lib/store.js';
+import useSheet from '../lib/useSheet.js';
 
 const DAY = 86400000;
 const days = (a, b) => Math.round((new Date(`${a}T00:00:00`) - new Date(`${b}T00:00:00`)) / DAY);
@@ -15,13 +16,15 @@ export default function PaybackPicker({ payback, transactions, fmt, onPick, onCl
   const [query, setQuery] = useState('');
   const [chosen, setChosen] = useState(() => new Set(paybackLinks(payback)));
   const searchRef = useRef(null);
+  // On phones a bottom sheet: drag its top down to dismiss (see useSheet.js).
+  const { sheetRef, backdropRef, handle, close } = useSheet(onClose);
 
   useEffect(() => {
     searchRef.current?.focus();
-    const onKey = (e) => e.key === 'Escape' && onClose();
+    const onKey = (e) => e.key === 'Escape' && close();
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [close]);
 
   // What's still owed on each bill, leaving this transfer out.
   const paidByOthers = useMemo(
@@ -84,8 +87,10 @@ export default function PaybackPicker({ payback, transactions, fmt, onPick, onCl
   };
 
   return (
-    <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="payback-title">
+    <div className="modal-backdrop" ref={backdropRef} onMouseDown={(e) => e.target === e.currentTarget && close()}>
+      <div className="modal" ref={sheetRef} role="dialog" aria-modal="true" aria-labelledby="payback-title">
+        <div className="sheet-drag" {...handle}>
+        <span className="sheet-grabber" aria-hidden="true" />
         <div className="modal-head">
           <div>
             <h2 id="payback-title">Which bills does this pay back?</h2>
@@ -93,7 +98,8 @@ export default function PaybackPicker({ payback, transactions, fmt, onPick, onCl
               {payback.description || 'Transfer'} · {prettyDate(payback.date)} · <b className="good">+{fmt(payback.amount)}</b>
             </p>
           </div>
-          <button className="icon" onClick={onClose} aria-label="Close">×</button>
+          <button className="icon" onClick={() => close()} aria-label="Close">×</button>
+        </div>
         </div>
         <label className="search">
           <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
@@ -128,7 +134,7 @@ export default function PaybackPicker({ payback, transactions, fmt, onPick, onCl
                   {left > 0 && <> · <b className="good">{fmt(left)}</b> extra counted as income</>}
                 </>}
           </span>
-          <button onClick={onClose}>Cancel</button>
+          <button onClick={() => close()}>Cancel</button>
           <button className="primary" disabled={!picked.length} onClick={() => onPick(picked.map((t) => t.id))}>
             Link {picked.length > 1 ? `${picked.length} bills` : 'bill'}
           </button>
